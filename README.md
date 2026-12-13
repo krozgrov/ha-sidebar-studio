@@ -35,7 +35,7 @@ If you find this integration useful, consider supporting development.
 # **Sidebar Studio Features**
 
 - **Items** — Drag panels into order or use the arrows. Change labels and icons, hide items, and add custom links or section headings.
-- **Other panels** — Find registered panels missing from your sidebar, including Media if you previously hid it. Add a shortcut to the current configuration or restore the original panel through Home Assistant’s sidebar editor.
+- **Hidden panels** — Check which panels are hidden in your profile or in Home Assistant. Rules hidden by Custom Sidebar stay in the menu list with a label. Missing built-in pages appear under **Unavailable panels** without a shortcut button.
 - **From Settings** — Search for pages such as Automations, Backups and Devices. Select several shortcuts at once or paste the Settings URL for a specific device.
 - **Appearance** — Change the sidebar title, subtitle, colors and startup mode.
 - **Profiles** — Create exceptions for specific users or devices.
@@ -88,6 +88,12 @@ Choose one installation method below.
 3. Open **Sidebar Studio** from the sidebar. If the entry is hidden, visit `/sidebar-studio` on your Home Assistant instance.
 
 Setup leaves your configuration file unchanged.
+
+## Find a hidden panel
+
+Open **Items → Hidden panels**. To restore an original item for your account, open **Profile → Appearance → Edit** and choose **Show**. If a dashboard is off for everyone, check **Settings → Dashboards**. **Add shortcut** creates a separate link and leaves the native sidebar settings alone.
+
+Sidebar Studio checks the [built-in dashboards](https://www.home-assistant.io/dashboards/dashboards/) plus Calendar and Media. To-do lists may be unavailable until a to-do integration loads. [Home Assistant keeps Settings, Notifications and the user profile fixed](https://www.home-assistant.io/dashboards/customizing-the-sidebar/) at the bottom.
 
 ## Add a Settings shortcut
 

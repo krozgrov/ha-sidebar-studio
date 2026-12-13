@@ -1,3 +1,30 @@
+// https://www.home-assistant.io/dashboards/dashboards/
+// Calendar and Media also have native panels when their integrations load.
+// Missing routes are informational only. Never synthesize a dashboard link.
+const defaults = new Map([
+  ["home", "Overview"],
+  ["logbook", "Activity"],
+  ["energy", "Energy"],
+  ["history", "History"],
+  ["map", "Map"],
+  ["todo", "To-do lists"],
+  ["light", "Lights"],
+  ["security", "Security"],
+  ["climate", "Climate"],
+  ["maintenance", "Maintenance"],
+  ["calendar", "Calendar"],
+  ["media-browser", "Media"],
+]);
+
+function panelLabel(hass, key, p) {
+  const localized = p.title && hass.localize?.("panel." + p.title);
+  if (localized) return localized;
+  if (!p.title || p.title === key || p.title === "media_browser") {
+    return defaults.get(key) || p.title || key;
+  }
+  return p.title;
+}
+
 // Prefer the browser's rendered order and labels, including Custom Sidebar changes.
 // Mobile drawers and future frontend versions may not expose these elements.
 export function renderedSidebar(host) {
@@ -61,16 +88,14 @@ export async function discover(hass, rendered) {
   for (const key of paths) {
     const p = panels[key];
     if (!p || ["config", "profile", "notfound"].includes(key)) continue;
-    if (!p.title && !visible.get(key) && key !== home) continue;
-    const name =
-      visible.get(key) ||
-      hass.localize?.("panel." + p.title) ||
-      (p.title === "media_browser" ? "Media" : p.title || key);
+    if (!p.title && !visible.get(key) && key !== home && !defaults.has(key))
+      continue;
+    const name = visible.get(key) || panelLabel(hass, key, p);
     const entry = [key, name, p.icon || "mdi:view-dashboard"];
     const reason = hidden.includes(key)
       ? "Hidden in your profile"
-      : p.show_in_sidebar === false
-        ? "Off in Home Assistant"
+      : !p.title || p.show_in_sidebar === false
+        ? "Hidden in Home Assistant"
         : p.default_visible === false && !order.includes(key)
           ? "Hidden by default"
           : null;
@@ -81,8 +106,11 @@ export async function discover(hass, rendered) {
     else
       other.push([
         ...entry,
-        reason || (loaded ? "Outside this sidebar" : "Visibility unknown"),
+        reason || (loaded ? "Hidden from this sidebar" : "Visibility unknown"),
       ]);
   }
-  return { active, other };
+  const unavailable = [...defaults].filter(
+    ([key]) => !panels[key] && !visible.has(key),
+  );
+  return { active, other, unavailable };
 }

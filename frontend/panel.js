@@ -18,9 +18,13 @@ class SidebarStudio extends HTMLElement {
         this._hass.callWS({ type: "sidebar_studio/config", ...payload });
       const initial = await api({ action: "load" });
       const rendered = renderedSidebar(this);
-      const { active, other } = await discover(this._hass, rendered);
+      const { active, other, unavailable } = await discover(
+        this._hass,
+        rendered,
+      );
       initial.panels = active;
       initial.otherPanels = other;
+      initial.unavailable = unavailable;
       initial.displayOrder = rendered.map(({ path }) => "/" + path);
       root.innerHTML = template;
       mount(root, initial, api);

@@ -87,7 +87,7 @@ test("all named panels remain discoverable without changing the visible menu", a
   );
   assert.deepEqual(
     result.other.slice(1, 4).map((x) => x[3]),
-    ["Hidden in your profile", "Hidden by default", "Off in Home Assistant"],
+    ["Hidden in your profile", "Hidden by default", "Hidden in Home Assistant"],
   );
 });
 test("personal Media hiding and app-disabled dashboards are distinct from system routes", async () => {
@@ -110,4 +110,80 @@ test("personal Media hiding and app-disabled dashboards are distinct from system
     ["Media", "Climate"],
   );
   assert.equal(other[0][3], "Hidden in your profile");
+});
+
+test("manual defaults, native media and calendar have one status per route", async () => {
+  const hiddenPanels = [
+    "map",
+    "light",
+    "security",
+    "climate",
+    "media-browser",
+    "energy",
+  ];
+  const client = hass({ hiddenPanels });
+  client.panels = Object.fromEntries(
+    [
+      "home",
+      "logbook",
+      "history",
+      "calendar",
+      "maintenance",
+      ...hiddenPanels,
+    ].map((key) => [
+      key,
+      {
+        title: key,
+        show_in_sidebar: ![
+          "light",
+          "security",
+          "climate",
+          "maintenance",
+        ].includes(key),
+      },
+    ]),
+  );
+  const result = await discover(client, [{ path: "home", title: "Overview" }]);
+  assert.deepEqual(result.unavailable, [["todo", "To-do lists"]]);
+  const labels = new Map(
+    result.other.map(([key, name, , reason]) => [key, [name, reason]]),
+  );
+  assert.deepEqual(labels.get("maintenance"), [
+    "Maintenance",
+    "Hidden in Home Assistant",
+  ]);
+  assert.deepEqual(labels.get("logbook"), [
+    "Activity",
+    "Hidden from this sidebar",
+  ]);
+  for (const key of hiddenPanels)
+    assert.equal(labels.get(key)[1], "Hidden in your profile");
+  assert.equal(labels.get("light")[0], "Lights");
+  assert.equal(labels.get("media-browser")[0], "Media");
+  assert.equal(
+    new Set(
+      [...result.active, ...result.other, ...result.unavailable].map(
+        (x) => x[0],
+      ),
+    ).size,
+    12,
+  );
+});
+test("a hidden built-in with a missing title retains its name but is never inferred visible", async () => {
+  const client = hass(null);
+  client.panels = {
+    home: panels.home,
+    todo: { title: null, show_in_sidebar: false },
+    internal: { title: null },
+  };
+  const result = await discover(client, []);
+  assert.deepEqual(
+    result.active.map((x) => x[0]),
+    ["home"],
+  );
+  assert.deepEqual(
+    result.other.map((x) => x[1]),
+    ["To-do lists"],
+  );
+  assert.ok(!result.unavailable.some(([key]) => key === "todo"));
 });
