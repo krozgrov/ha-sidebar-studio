@@ -1,35 +1,153 @@
-# Sidebar Studio
+[![GitHub release](https://img.shields.io/github/release/krozgrov/ha-sidebar-studio.svg)](https://github.com/krozgrov/ha-sidebar-studio/releases)
+[![GitHub stars](https://img.shields.io/github/stars/krozgrov/ha-sidebar-studio.svg)](https://github.com/krozgrov/ha-sidebar-studio/stargazers)
+![GitHub License](https://img.shields.io/github/license/krozgrov/ha-sidebar-studio)
 
-A visual editor for [Custom Sidebar](https://github.com/elchininet/custom-sidebar) in Home Assistant. Administrators can drag panels into order, change names and icons, hide items, add links and section headings, and create exceptions for users and devices.
+# Sidebar Studio Integration for Home Assistant
 
-## Install
+Sidebar Studio lets Home Assistant administrators edit [Custom Sidebar](https://github.com/elchininet/custom-sidebar) without writing YAML. Drag panels into order, hide items and add shortcuts to Settings pages. Preview the changes before saving them to your existing configuration.
 
-This first version targets Home Assistant 2026.12 or newer and the [sensor configuration](https://elchininet.github.io/custom-sidebar/configuration/configuration-file) of Custom Sidebar. Keep the original plugin installed. Verify that `custom-sidebar-config.yaml` exists beside `configuration.yaml` and that `sensor.custom_sidebar_configuration` exposes your configuration. The public file in `www` is unsupported.
+---
 
-1. Open HACS and select **⋮ → Custom repositories**.
-2. Add `https://github.com/krozgrov/ha-sidebar-studio` as an **Integration**.
-3. Download **Sidebar Studio** and restart Home Assistant.
-4. Open **Settings → Devices & services → Add integration** and choose **Sidebar Studio**.
-5. Open **Sidebar Studio** from the sidebar or visit `/sidebar-studio` as an administrator.
+## Sponsor
 
-For a manual installation, copy `custom_components/sidebar_studio` into your configuration directory’s `custom_components` folder and follow steps 3–5 starting with the restart. The compiled editor ships with the integration.
+If you find this integration useful, consider supporting development.
+
+<a href="https://www.buymeacoffee.com/krozgrov" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="60" width="217"></a>
+
+---
+
+## [0.1.1 – Sidebar visibility and icons](https://github.com/krozgrov/ha-sidebar-studio/releases/tag/0.1.1)
+
+- The editor uses the names and order of visible sidebar items when available. Otherwise, it checks the signed-in user’s sidebar preferences.
+- Hidden panels and fixed navigation items such as Settings no longer appear automatically in the menu list. Existing YAML rules remain editable.
+- Sidebar Studio now includes light and dark logos and updated icons.
+
+[View all releases](https://github.com/krozgrov/ha-sidebar-studio/releases)
+
+---
+
+# **Sidebar Studio Features**
+
+- **Items** — Drag panels into order or use the arrows. Change labels and icons, hide items, and add custom links or section headings.
+- **From Settings** — Search for pages such as Automations, Backups and Devices. Select several shortcuts at once or paste the Settings URL for a specific device.
+- **Appearance** — Change the sidebar title, subtitle, colors and startup mode.
+- **Profiles** — Create exceptions for specific users or devices.
+- **YAML** — Review all profiles, import a trusted configuration or export a draft.
+- **Backups** — Restore any of the last 20 saved copies.
+
+![Sidebar Studio editor with Map hidden and an Automations shortcut visible in the preview](https://raw.githubusercontent.com/krozgrov/ha-sidebar-studio/main/docs/sidebar-studio.png)
+
+In this example, the eye button hides Map from the preview. The rule stays in the editor so you can show Map again. Hiding an item does not change who can access it.
+
+---
+
+# **Installation**
+
+## Prerequisites
+
+1. Home Assistant 2026.12 or newer and an administrator account.
+2. [Custom Sidebar](https://github.com/elchininet/custom-sidebar) installed and configured using the [command-line sensor method](https://elchininet.github.io/custom-sidebar/configuration/configuration-file). Keep the plugin installed. It renders the sidebar.
+3. An existing `custom-sidebar-config.yaml` beside `configuration.yaml`. Sidebar Studio does not read the public file in `www`.
+
+Before installing, open **Developer tools → States** and look up `sensor.custom_sidebar_configuration`. Its `config` attribute should contain your sidebar rules.
+
+Choose one installation method below.
+
+---
+
+## Manual Installation
+
+1. Download the `ha-sidebar-studio-<version>.zip` asset from the [latest release](https://github.com/krozgrov/ha-sidebar-studio/releases/latest).
+2. Extract it into your Home Assistant configuration directory. Check that `custom_components/sidebar_studio/manifest.json` is present.
+3. Restart Home Assistant.
+
+---
+
+## HACS Installation
+
+1. Open **HACS** and select **⋮ → Custom repositories**.
+2. Enter `https://github.com/krozgrov/ha-sidebar-studio`, select **Integration** and click **Add**.
+3. Search for **Sidebar Studio** and select **Download**.
+4. Restart Home Assistant.
+
+---
+
+# **Configuration**
+
+## Setup
+
+1. Go to **Settings → Devices & Services → Add Integration**.
+2. Search for **Sidebar Studio** and confirm setup.
+3. Open **Sidebar Studio** from the sidebar. If the entry is hidden, visit `/sidebar-studio` on your Home Assistant instance.
+
+Setup leaves your configuration file unchanged.
 
 ## Add a Settings shortcut
 
-Choose **From Settings**, search for a page such as Backups or Automations, and select one or more results. Choose **Add shortcuts** and drag them into place. For a specific device or integration, paste its Settings URL into the search box. The editor keeps the local path only. Use the pencil to customize its label.
+1. Select **From Settings** and search for **Automations**.
+2. Select the page and add the shortcut. Drag it to the desired position.
+3. Use the pencil to change its label or icon. Check the preview on the right.
 
-The panel list comes from Home Assistant. Installed app shortcuts are available when Supervisor reports them. Settings shortcuts are suggestions and may require specific integrations or permissions. The preview estimates panel order and does not execute templates or simulate all matching exceptions. A hidden item does not restrict access.
+For a specific device or integration, paste its Settings URL into the search box. The editor keeps only the local path. Installed app shortcuts appear when Supervisor provides the app list. Some pages require additional permissions or integrations.
 
-## Save and recover
+## Save and verify
 
-**Save & Apply** writes the entire configuration including all profiles. Check the YAML tab before saving. Only import trusted files, since Custom Sidebar can execute actions and templates. Basic validation checks structure and common item errors. Saving rewrites formatting and comments. Export a draft before leaving the page if you want to keep unsaved edits.
+1. Review the **YAML** tab. It includes all profiles. The preview does not run templates or combine every matching exception.
+2. Select **Save & Apply** and confirm. Sidebar Studio backs up the current file before replacing it. Saving rewrites formatting and removes comments.
+3. Wait for sensor confirmation, then reload the browser and check the sidebar. If the refresh is unconfirmed, check the sensor’s `config` attribute before saving again.
 
-Before replacing a changed file, the editor keeps an exact copy under `.sidebar_studio` in the configuration directory. **Backups** restores one of the last 20 copies. A stale draft is rejected if the file has changed since loading. The editor requests a sensor update and reports whether it could confirm the result. Reload the browser to see the new sidebar.
+Use **Export** to keep unsaved edits before leaving the page. If another editor changes the file, Sidebar Studio rejects the stale draft. Export your work, reopen the panel and review the newer configuration.
 
-Files must be regular UTF-8 YAML files no larger than 1 MiB. Aliases, custom tags, duplicate keys and non-JSON values are unsupported. If the file cannot be loaded, recover it manually from the backup directory. Removing the integration leaves the YAML and backups in place.
+## Restore a backup
 
-## Development
+Open **Backups**, select a timestamp in UTC and choose **Restore file**. This replaces the active configuration and the current draft. If the panel cannot load the file, copy a backup from `.sidebar_studio/` in your Home Assistant configuration directory to `custom-sidebar-config.yaml` and refresh the sensor.
 
-Build with Node.js 24 or newer in `frontend` using `npm ci` and `npm run build`. Commit the resulting panel.js alongside its sources. For the Python suite, use Python 3.14 with Home Assistant Core 2026.12.2 installed and run `python -m unittest discover -s tests -v` from the repository root.
+---
 
-Sidebar Studio is an independent community integration. The bundled editor includes the YAML library and Material Design Icons. Their notices are included in the bundle.
+# **Configuration file details**
+
+Use a regular UTF-8 YAML file no larger than 1 MiB. The editor rejects aliases, custom tags, duplicate keys and values that cannot be represented in JSON. It checks common rule errors but cannot validate every Custom Sidebar option. Import only trusted files because Custom Sidebar can execute actions and templates.
+
+Removing Sidebar Studio leaves your configuration and backups in place.
+
+---
+
+# Development
+
+The integration includes the compiled editor. To rebuild it, use Node.js 24 or newer and run `npm ci` and `npm run build` in `frontend`. Commit the generated `custom_components/sidebar_studio/panel.js` with its sources.
+
+Run these checks from the repository root with Python 3.14 and Home Assistant Core 2026.12.2 installed.
+
+```sh
+python -m unittest discover -s tests -v
+node --test frontend/sidebar.test.mjs
+```
+
+---
+
+# Acknowledgements
+
+Thanks to [elchininet](https://github.com/elchininet) for [Custom Sidebar](https://github.com/elchininet/custom-sidebar). Sidebar Studio is an independent community integration. The editor bundle includes notices for the YAML library and Material Design Icons.
+
+---
+
+# License
+
+MIT License – see [LICENSE](LICENSE) for details.
+
+---
+
+# Support
+
+[Open an issue](https://github.com/krozgrov/ha-sidebar-studio/issues) for bugs or feature requests. Include your Home Assistant, Sidebar Studio and Custom Sidebar versions and the steps to reproduce the problem.
+
+To enable debug logging, merge the following settings into `configuration.yaml` and restart Home Assistant.
+
+```yaml
+logger:
+  default: warning
+  logs:
+    custom_components.sidebar_studio: debug
+```
+
+Turn debug logging off after troubleshooting. Remove tokens, private URLs and personal information from logs and screenshots before sharing them.
