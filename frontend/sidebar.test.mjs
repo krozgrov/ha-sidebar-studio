@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { discover } from "./sidebar.mjs";
+import { discover, visibility } from "./sidebar.mjs";
 
 const panels = {
   lovelace: { title: "Overview" },
@@ -234,4 +234,19 @@ test("stock sidebar icons survive missing panel metadata, hiding and custom icon
     custom.active.find(([key]) => key === "code")[2],
     "mdi:microsoft-visual-studio-code",
   );
+});
+
+test("profile and rule hiding share the off state but have different actions", () => {
+  for (const reason of ["Hidden in your profile", "Hidden in Home Assistant", "Hidden by default"]) {
+    for (const hide of [undefined, false, true]) {
+      assert.deepEqual(visibility(hide, reason), {
+        native: true, off: true, action: "How to show this panel",
+      });
+    }
+  }
+  const missing = "Hidden from this sidebar";
+  assert.equal(visibility(undefined, missing).off, true);
+  assert.deepEqual(visibility(true, missing), { native: false, off: true, action: "Show" });
+  assert.equal(visibility(false, missing).off, false);
+  assert.equal(visibility(undefined, "Visibility unknown").off, false);
 });
