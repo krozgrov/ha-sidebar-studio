@@ -1,3 +1,36 @@
+// https://www.home-assistant.io/dashboards/dashboards/
+// Calendar and Media also have native panels when their integrations load.
+// Missing routes are informational only. Never synthesize a dashboard link.
+// Keep the native panel icons alongside their labels so hidden and
+// unavailable entries use the same symbols as the Home Assistant sidebar.
+const defaults = new Map([
+  ["home", { title: "Overview", icon: "mdi:home" }],
+  ["map", { title: "Map", icon: "mdi:map" }],
+  ["energy", { title: "Energy", icon: "mdi:lightning-bolt" }],
+  ["logbook", { title: "Activity", icon: "mdi:format-list-bulleted-type" }],
+  ["history", { title: "History", icon: "mdi:chart-box" }],
+  ["media-browser", { title: "Media", icon: "mdi:play-box-multiple" }],
+  ["todo", { title: "To-do lists", icon: "mdi:clipboard-list" }],
+  ["light", { title: "Lights", icon: "mdi:lamps" }],
+  ["security", { title: "Security", icon: "mdi:security" }],
+  ["climate", { title: "Climate", icon: "mdi:home-thermometer" }],
+  ["maintenance", { title: "Maintenance", icon: "mdi:wrench" }],
+  ["calendar", { title: "Calendar", icon: "mdi:calendar" }],
+]);
+
+export function stockIcon(path) {
+  return defaults.get(path)?.icon;
+}
+
+function panelLabel(hass, key, p) {
+  const localized = p.title && hass.localize?.("panel." + p.title);
+  if (localized) return localized;
+  if (!p.title || p.title === key || p.title === "media_browser") {
+    return defaults.get(key)?.title || p.title || key;
+  }
+  return p.title;
+}
+
 // Prefer the browser's rendered order and labels, including Custom Sidebar changes.
 // Mobile drawers and future frontend versions may not expose these elements.
 export function renderedSidebar(host) {
@@ -61,16 +94,14 @@ export async function discover(hass, rendered) {
   for (const key of paths) {
     const p = panels[key];
     if (!p || ["config", "profile", "notfound"].includes(key)) continue;
-    if (!p.title && !visible.get(key) && key !== home) continue;
-    const name =
-      visible.get(key) ||
-      hass.localize?.("panel." + p.title) ||
-      (p.title === "media_browser" ? "Media" : p.title || key);
-    const entry = [key, name, p.icon || "mdi:view-dashboard"];
+    if (!p.title && !visible.get(key) && key !== home && !defaults.has(key))
+      continue;
+    const name = visible.get(key) || panelLabel(hass, key, p);
+    const entry = [key, name, p.icon || stockIcon(key) || "mdi:view-dashboard"];
     const reason = hidden.includes(key)
       ? "Hidden in your profile"
-      : p.show_in_sidebar === false
-        ? "Off in Home Assistant"
+      : !p.title || p.show_in_sidebar === false
+        ? "Hidden in Home Assistant"
         : p.default_visible === false && !order.includes(key)
           ? "Hidden by default"
           : null;
@@ -81,8 +112,11 @@ export async function discover(hass, rendered) {
     else
       other.push([
         ...entry,
-        reason || (loaded ? "Outside this sidebar" : "Visibility unknown"),
+        reason || (loaded ? "Hidden from this sidebar" : "Visibility unknown"),
       ]);
   }
-  return { active, other };
+  const unavailable = [...defaults]
+    .filter(([key]) => !panels[key] && !visible.has(key))
+    .map(([key, { title }]) => [key, title]);
+  return { active, other, unavailable };
 }

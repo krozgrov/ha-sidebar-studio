@@ -1,3 +1,4 @@
+import { stockIcon } from "./sidebar.mjs";
 import { parseDocument, stringify } from "yaml";
 import * as mdi from "@mdi/js";
 import defaults from "./settings.json";
@@ -56,7 +57,12 @@ export function mount(root, initial, api) {
     symbol = (x) =>
       x.section_header
         ? "format-header-2"
-        : x.icon || panel(x)?.[2] || "view-dashboard-outline";
+        : x.icon ||
+          panel(x)?.[2] ||
+          (!x.new_item &&
+            x.match === "href" &&
+            stockIcon(x.item.replace(/^\//, ""))) ||
+          "view-dashboard-outline";
   const btn = (id, t, cls = "") =>
       '<button class="' + cls + '" id="' + id + '">' + t + "</button>",
     field = (k, t, v = "", hint = "") =>
@@ -96,6 +102,13 @@ export function mount(root, initial, api) {
     drag;
   const current = () => data.exceptions?.[profile] || data,
     items = () => current().order || [],
+    nativeReason = (x) => panel(x)?.[3],
+    hiddenNatively = (x) =>
+      [
+        "Hidden in your profile",
+        "Hidden in Home Assistant",
+        "Hidden by default",
+      ].includes(nativeReason(x)),
     hidden = (x) => x.hide ?? (!x.new_item && current().hide_all),
     yaml = () =>
       stringify(data, { lineWidth: 0, aliasDuplicateObjects: false });
@@ -159,7 +172,7 @@ export function mount(root, initial, api) {
     const c = current(),
       s = $("screen"),
       list = rows()
-        .filter((x) => hidden(x) !== true)
+        .filter((x) => hidden(x) !== true && !hiddenNatively(x))
         .sort((a, b) => !!a.bottom - !!b.bottom);
     const color = (k, d) => (CSS.supports("color", c[k]) ? c[k] : d);
     s.style.backgroundColor = color("sidebar_background", "white");
@@ -249,7 +262,8 @@ export function mount(root, initial, api) {
         .filter((r) => items().includes(r)).length;
       const el = document.createElement("div");
       el.draggable = true;
-      el.className = "row" + (hidden(x) === true ? " off" : "");
+      el.className =
+        "row" + (hidden(x) === true || hiddenNatively(x) ? " off" : "");
       el.innerHTML =
         '<span class="grip">' +
         icon("drag-vertical") +
@@ -267,6 +281,10 @@ export function mount(root, initial, api) {
                 ? "Home Assistant"
                 : x.item,
         ) +
+        (hidden(x) === true ? " · Hidden by Custom Sidebar" : "") +
+        (nativeReason(x) && nativeReason(x) !== "Hidden from this sidebar"
+          ? " · " + esc(nativeReason(x))
+          : "") +
         (x.bottom ? " · Bottom" : "") +
         (typeof x.hide === "string" ? " · Dynamic" : "") +
         "</small></button>" +
@@ -331,13 +349,27 @@ export function mount(root, initial, api) {
   }
   function renderOtherPanels(box) {
     const other = extra(true);
-    if (!other.length) return;
+    const unavailable = initial.unavailable.filter(
+      ([path]) =>
+        !items().some((x) => x.item === "/" + path || x.href === "/" + path),
+    );
+    if (!other.length && !unavailable.length) return;
     const section = document.createElement("section");
     section.id = "otherPanels";
-    section.innerHTML =
-      '<h2 class="space">Other panels (' +
-      other.length +
-      ")</h2><p>These panels are outside the preview. To restore a native item for yourself, use Home Assistant’s sidebar editor. Adding a shortcut creates a separate link for this configuration.</p>";
+    const heading = other.length
+      ? (other.some((x) => nativeReason(x) === "Visibility unknown")
+          ? "Other panels"
+          : "Hidden panels") +
+        " (" +
+        other.length +
+        ")"
+      : "Unavailable panels";
+    section.innerHTML = '<h2 tabindex="-1" class="space">' + heading + "</h2>";
+    if (other.length)
+      section.insertAdjacentHTML(
+        "beforeend",
+        "<p>Use Profile → Appearance → Edit to show a panel for yourself. For dashboards hidden for everyone, check Settings → Dashboards. Adding a shortcut creates a separate link.</p>",
+      );
     for (const x of other) {
       const [href, title, iconName, reason] = panel(x);
       const row = document.createElement("div");
@@ -351,7 +383,9 @@ export function mount(root, initial, api) {
         esc(reason) +
         " · " +
         esc(href) +
-        "</small></div><button>Add shortcut</button>";
+        "</small></div>" +
+        icon("eye-off-outline") +
+        "<button>Add shortcut</button>";
       row.querySelector("button").onclick = () => {
         let label = title;
         let suffix = 2;
@@ -361,13 +395,37 @@ export function mount(root, initial, api) {
       };
       section.append(row);
     }
+    if (unavailable.length) {
+      if (other.length)
+        section.insertAdjacentHTML(
+          "beforeend",
+          '<h2 class="space">Unavailable panels</h2>',
+        );
+      const info = document.createElement("p");
+      info.textContent =
+        "Home Assistant hasn’t registered these pages for this account. They can’t be added as shortcuts here.";
+      section.append(info);
+      for (const [path, title] of unavailable) {
+        const row = document.createElement("div");
+        row.className = "row unavailable";
+        row.innerHTML =
+          '<span class="tile">' +
+          icon(stockIcon(path)) +
+          '</span><div class="grow"><b>' +
+          esc(title) +
+          "</b><small>Unavailable · /" +
+          esc(path) +
+          "</small></div>";
+        section.append(row);
+      }
+    }
     box.append(section);
     const jump = document.createElement("button");
     jump.className = "flat";
-    jump.textContent = "Other panels (" + other.length + ") ↓";
+    jump.textContent = heading + " ↓";
     jump.onclick = () => {
       section.scrollIntoView({ block: "start" });
-      section.querySelector("button").focus({ preventScroll: true });
+      section.querySelector("h2").focus({ preventScroll: true });
     };
     box.querySelector(".flex").classList.add("wrap");
     box.querySelector(".flex").append(jump);
