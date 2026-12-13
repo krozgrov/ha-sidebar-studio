@@ -39,12 +39,7 @@ export function mount(root, initial, api) {
       '"/></svg>'
     );
   }
-  const catalog = panels.map(([k, n, i]) => [
-    "/" + k,
-    { logbook: "Activity", "media-browser": "Media" }[k] ||
-      n[0].toUpperCase() + n.slice(1),
-    i,
-  ]);
+  const catalog = panels.map(([k, n, i]) => ["/" + k, n, i]);
   function panel(x) {
     return (
       !x.new_item &&
@@ -127,15 +122,35 @@ export function mount(root, initial, api) {
     $(k).innerHTML = icon(i);
   function extra() {
     return catalog
-      .filter(([k]) => !items().some((x) => panel(x)?.[0] === k))
+      .filter(
+        ([k]) =>
+          !items().some(
+            (x) => panel(x)?.[0] === k || (x.new_item && x.href === k),
+          ),
+      )
       .map(([item]) => ({ item, match: "href", exact: true }));
   }
-  function inherited() {
-    return extra();
-  }
-
+  // Keep user interface order separate from the serialized rules. An automatic
+  // panel joins the YAML only when the user explicitly edits it or reorders it.
   function rows() {
-    return [...items(), ...inherited()];
+    const list = [...items()];
+    const order = profile === -1 ? initial.displayOrder : [];
+    for (const x of extra()) {
+      const index = order.indexOf(x.item);
+      const at =
+        index < 0
+          ? -1
+          : list.findIndex((rule) => {
+              const path = rule.new_item ? rule.href : panel(rule)?.[0];
+              return order.indexOf(path) > index;
+            });
+      list.splice(at < 0 ? list.length : at, 0, x);
+    }
+    return list;
+  }
+  function insertRule(x, position) {
+    const list = (current().order ??= []);
+    list.splice(position ?? list.length, 0, x);
   }
   function preview() {
     const c = current(),
@@ -222,8 +237,13 @@ export function mount(root, initial, api) {
     }
     box.innerHTML +=
       '<div class="flex"><h2 class="grow">Menu order</h2><small>Drag or use arrows to reorder</small></div>';
-    rows().forEach((x, i) => {
-      const automatic = i >= items().length;
+    const display = rows();
+    display.forEach((x, i) => {
+      const index = items().indexOf(x);
+      const automatic = index < 0;
+      const position = display
+        .slice(0, i)
+        .filter((r) => items().includes(r)).length;
       const el = document.createElement("div");
       el.draggable = true;
       el.className = "row" + (hidden(x) === true ? " off" : "");
@@ -268,15 +288,16 @@ export function mount(root, initial, api) {
           )
           .join("");
       const [a, u, d, h, e] = el.querySelectorAll("button");
-      a.onclick = e.onclick = () => edit(x, automatic ? undefined : i);
+      a.onclick = e.onclick = () =>
+        edit(x, automatic ? undefined : index, position);
       u.disabled = !i;
-      d.disabled = i === rows().length - 1;
+      d.disabled = i === display.length - 1;
       u.onclick = () => move(i, i - 1);
       d.onclick = () => move(i, i + 1);
       h.disabled = typeof x.hide === "string";
       h.onclick = () =>
         change(() => {
-          if (automatic) (current().order ??= []).push(x);
+          if (automatic) insertRule(x, position);
           x.hide = !hidden(x);
           ranks();
         });
@@ -311,10 +332,12 @@ export function mount(root, initial, api) {
   function move(i, j) {
     if (i === j) return;
     change(() => {
-      const needed = Math.max(i, j) + 1 - items().length;
-      if (needed > 0)
-        (current().order ??= []).push(...inherited().slice(0, needed));
-      items().splice(j, 0, items().splice(i, 1)[0]);
+      const list = rows();
+      const through = Math.max(i, j);
+      list.splice(j, 0, list.splice(i, 1)[0]);
+      current().order = list.filter(
+        (x, k) => k <= through || items().includes(x),
+      );
       ranks();
     });
   }
@@ -344,7 +367,7 @@ export function mount(root, initial, api) {
       edit({ item: "", new_item: true, section_header: true });
   }
   $("add").onclick = add;
-  function edit(x, i) {
+  function edit(x, i, position) {
     const section = x.section_header,
       newer = x.new_item;
     pop(
@@ -429,7 +452,8 @@ export function mount(root, initial, api) {
         }
       change(() => {
         const list = (current().order ??= []);
-        list[i ?? list.length] = y;
+        if (i == null) insertRule(y, position);
+        else list[i] = y;
         ranks();
         tab = 0;
       });

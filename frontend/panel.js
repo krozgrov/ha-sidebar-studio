@@ -1,3 +1,4 @@
+import { discover, renderedSidebar } from "./sidebar.mjs";
 import { mount } from "./app.js";
 import template from "./base.html";
 
@@ -16,18 +17,9 @@ class SidebarStudio extends HTMLElement {
       const api = (payload) =>
         this._hass.callWS({ type: "sidebar_studio/config", ...payload });
       const initial = await api({ action: "load" });
-      const panels =
-        this._hass.panels || (await this._hass.callWS({ type: "get_panels" }));
-      initial.panels = Object.entries(panels)
-        .filter(
-          ([key, p]) =>
-            p.title && p.show_in_sidebar !== false && key !== "sidebar-studio",
-        )
-        .map(([key, p]) => [
-          p.url_path || key,
-          p.title,
-          p.icon || "mdi:view-dashboard",
-        ]);
+      const rendered = renderedSidebar(this);
+      initial.panels = await discover(this._hass, rendered);
+      initial.displayOrder = rendered.map(({ path }) => "/" + path);
       root.innerHTML = template;
       mount(root, initial, api);
     } catch (e) {

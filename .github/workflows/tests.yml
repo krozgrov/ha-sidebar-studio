@@ -23,4 +23,5 @@ jobs:
           node-version: "24"
       - run: npm ci --ignore-scripts && npm run build
         working-directory: frontend
+      - run: node --test frontend/sidebar.test.mjs
       - run: git diff --exit-code -- custom_components/sidebar_studio/panel.js
