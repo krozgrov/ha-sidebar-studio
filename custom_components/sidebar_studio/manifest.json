@@ -1,6 +1,7 @@
 {
   "domain": "sidebar_studio",
   "name": "Sidebar Studio",
+  "after_dependencies": ["hassio"],
   "codeowners": ["@krozgrov"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "panel_custom", "websocket_api"],

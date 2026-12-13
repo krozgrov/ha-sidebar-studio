@@ -9,10 +9,12 @@ from homeassistant.components import frontend, panel_custom, websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
 
 from .storage import Invalid, process
 
 DOMAIN = "sidebar_studio"
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PANEL = "sidebar-studio"
 MODULE = "/sidebar_studio_assets/panel.js"
 SENSOR = "sensor.custom_sidebar_configuration"
