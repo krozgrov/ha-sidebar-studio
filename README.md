@@ -16,6 +16,12 @@ If you find this integration useful, consider supporting development.
 
 ---
 
+## [0.1.3 – Default panels and native icons](https://github.com/krozgrov/ha-sidebar-studio/releases/tag/0.1.3)
+
+- **Items → Hidden panels** shows why a panel is missing. The menu list labels items hidden by Custom Sidebar rules.
+- **Unavailable panels** lists built-in pages that Home Assistant hasn’t registered for your account, without offering a broken shortcut.
+- The editor and preview use Home Assistant’s native icons when no custom icon is set.
+
 ## [0.1.2 – Find hidden panels](https://github.com/krozgrov/ha-sidebar-studio/releases/tag/0.1.2)
 
 - Open **Items → Other panels** to find registered panels missing from your sidebar, including Media. Each entry shows its path and visibility status.
