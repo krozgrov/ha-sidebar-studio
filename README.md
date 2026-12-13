@@ -29,6 +29,7 @@ If you find this integration useful, consider supporting development.
 # **Sidebar Studio Features**
 
 - **Items** — Drag panels into order or use the arrows. Change labels and icons, hide items, and add custom links or section headings.
+- **Other panels** — Find registered panels missing from your sidebar, including Media if you previously hid it. Add a shortcut to the current configuration or restore the original panel through Home Assistant’s sidebar editor.
 - **From Settings** — Search for pages such as Automations, Backups and Devices. Select several shortcuts at once or paste the Settings URL for a specific device.
 - **Appearance** — Change the sidebar title, subtitle, colors and startup mode.
 - **Profiles** — Create exceptions for specific users or devices.
