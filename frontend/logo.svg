@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1061 160" role="img" aria-label="Sidebar Studio">
+  <svg width="160" height="160" xmlns="http://www.w3.org/2000/svg" viewBox="8 8 240 240">
+ <rect x="8" y="8" width="240" height="240" rx="56" fill="#1263d6"/>
+ <rect x="44" y="51" width="168" height="154" rx="20" fill="#fff"/>
+ <rect x="58" y="65" width="50" height="126" rx="9" fill="#103969"/>
+ <path stroke="#64ede2" stroke-width="12" stroke-linecap="round" d="M76 92h14m-14 34h14m-14 34h14"/>
+ <path stroke="#1263d6" stroke-width="12" stroke-linecap="round" d="M134 92h46m-46 34h30m-30 34h46"/>
+</svg>
+  <g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" transform="translate(204 41)">
+  <g stroke="#103969">
+    <path transform="translate(0 0)" d="M51 9C42 -2 4 -6 3 17C2 43 56 31 54 59C53 83 14 85 0 69"/>
+    <path transform="translate(80 0)" d="M0 24V78M0 1V1.5"/>
+    <path transform="translate(105 0)" d="M52 -2V78M52 51a26 28 0 1 0 -52 0a26 28 0 1 0 52 0"/>
+    <path transform="translate(182 0)" d="M1 49H50C50 15 0 13 0 51C0 79 28 86 46 73"/>
+    <path transform="translate(258 0)" d="M0 -2V78M0 51a26 28 0 1 0 52 0a26 28 0 1 0 -52 0"/>
+    <path transform="translate(335 0)" d="M52 24V78M52 51a26 28 0 1 0 -52 0a26 28 0 1 0 52 0"/>
+    <path transform="translate(413 0)" d="M0 24V78M0 50Q1 23 26 23"/>
+  </g>
+  <g stroke="#1263d6">
+    <path transform="translate(492 0)" d="M51 9C42 -2 4 -6 3 17C2 43 56 31 54 59C53 83 14 85 0 69"/>
+    <path transform="translate(565 0)" d="M12 7V61Q12 83 35 77M0 25H33"/>
+    <path transform="translate(623 0)" d="M0 24V56C0 89 47 86 47 54M47 24V78"/>
+    <path transform="translate(695 0)" d="M52 -2V78M52 51a26 28 0 1 0 -52 0a26 28 0 1 0 52 0"/>
+    <path transform="translate(772 0)" d="M0 24V78M0 1V1.5"/>
+    <path transform="translate(797 0)" d="M52 51a26 28 0 1 0 -52 0a26 28 0 1 0 52 0"/>
+  </g>
+  </g>
+</svg>
