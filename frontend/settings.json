@@ -1,0 +1,57 @@
+{
+  "Automations & scenes": [
+    ["automation", "Automations", "robot"],
+    ["scene", "Scenes", "palette"],
+    ["script", "Scripts", "script-text"],
+    ["blueprint", "Blueprints", "file-document-outline"]
+  ],
+  "Devices & services": [
+    ["integrations", "Integrations", "puzzle"],
+    ["devices", "Devices", "devices"],
+    ["entities", "Entities", "format-list-bulleted"],
+    ["helpers", "Helpers", "toggle-switch"],
+    ["application_credentials", "Application credentials", "key"]
+  ],
+  "Home & people": [
+    ["areas", "Areas and floors", "floor-plan"],
+    ["labels", "Labels", "tag-multiple"],
+    ["zone", "Zones", "map-marker-radius"],
+    ["person", "People", "account-group"],
+    ["users", "Users", "account-cog"],
+    ["tags", "Tags", "nfc"],
+    ["lovelace", "Dashboards", "view-dashboard"],
+    ["lovelace/resources", "Dashboard resources", "file-code"],
+    ["energy", "Energy settings", "lightning-bolt"],
+    ["voice-assistants", "Voice assistants", "microphone"],
+    ["cloud", "Home Assistant Cloud", "cloud"]
+  ],
+  "System": [
+    ["system", "System", "cog"],
+    ["updates", "Updates", "update"],
+    ["backup", "Backups", "backup-restore"],
+    ["logs", "Logs", "text-box-search"],
+    ["repairs", "Repairs", "wrench"],
+    ["tools", "Developer tools", "hammer-wrench"],
+    ["network", "Network", "lan"],
+    ["hardware", "Hardware", "chip"],
+    ["storage", "Storage", "harddisk"],
+    ["general", "General", "tune"],
+    ["analytics", "Analytics", "chart-bar"],
+    ["labs", "Labs", "flask"],
+    ["info", "About", "information"]
+  ],
+  "Apps": [
+    ["apps", "Apps", "apps"],
+    ["apps/available", "App store", "store"],
+    ["apps/repositories", "App repositories", "source-repository"]
+  ],
+  "Connectivity": [
+    ["connectivity", "Connectivity", "access-point"],
+    ["bluetooth", "Bluetooth", "bluetooth"],
+    ["mqtt", "MQTT", "access-point"],
+    ["matter", "Matter", "hub-outline"],
+    ["thread", "Thread", "network-outline"],
+    ["zha", "Zigbee", "zigbee"],
+    ["zwave_js", "Z-Wave", "z-wave"]
+  ]
+}

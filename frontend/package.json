@@ -1,0 +1,12 @@
+{
+  "name": "sidebar-studio",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs"
+  },
+  "dependencies": {
+    "@mdi/js": "^7.4.47",
+    "esbuild": "^0.28.2",
+    "yaml": "^2.9.0"
+  }
+}

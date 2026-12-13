@@ -1,0 +1,14 @@
+{
+  "title": "Sidebar Studio",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Sidebar Studio",
+        "description": "Adds an admin-only panel for the existing custom-sidebar-config.yaml in the Home Assistant configuration directory. Requires the sensor-based Custom Sidebar setup. No files change during setup."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Sidebar Studio is already configured."
+    }
+  }
+}

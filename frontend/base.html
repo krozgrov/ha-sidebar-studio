@@ -1,0 +1,435 @@
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  :host {
+    display: block;
+    height: 100%;
+    overflow: auto;
+    box-sizing: border-box;
+    margin: 0;
+    color-scheme: light;
+    background: #f5f7fa;
+    color: #19283e;
+    font: 15px/1.45 system-ui;
+  }
+  header,
+  nav,
+  .row,
+  .flex,
+  button,
+  .link,
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  header {
+    background: white;
+    border-bottom: 1px solid #dde4ed;
+    padding: 16px max(4%, (100% - 1090px)/2);
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-size: 19px;
+    font-weight: 730;
+    letter-spacing: -0.6px;
+    margin-right: auto;
+  }
+  .logo {
+    background: #1067df;
+    color: white;
+    padding: 8px;
+    border-radius: 12px;
+    display: flex;
+  }
+  svg {
+    width: 21px;
+    height: 21px;
+    fill: currentColor;
+    flex: none;
+  }
+  button,
+  select,
+  input,
+  textarea {
+    font: inherit;
+    color: inherit;
+    padding: 10px 13px;
+    background: white;
+    border: 1px solid #d9e0ea;
+    border-radius: 10px;
+    min-width: 0;
+  }
+  button {
+    font-size: 14px;
+    font-weight: 590;
+    cursor: pointer;
+    justify-content: center;
+    gap: 7px;
+  }
+  button:hover {
+    background: #eef4ff;
+    color: #125ccc;
+  }
+  button:disabled {
+    opacity: 0.32;
+    cursor: default;
+  }
+  .primary {
+    background: #1263d6;
+    border-color: transparent;
+    color: white;
+  }
+  .primary:hover {
+    background: #084da9;
+    color: white;
+  }
+  main {
+    width: min(1090px, 92%);
+    margin: 34px auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 36px;
+  }
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+  h1 {
+    font-size: 30px;
+    letter-spacing: -1px;
+  }
+  h2 {
+    font-size: 19px;
+    letter-spacing: -0.45px;
+  }
+  p,
+  small,
+  .muted {
+    color: #61718a;
+  }
+  small {
+    font-size: 13px;
+    display: block;
+  }
+  .grow {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  nav {
+    margin: 24px 0 18px;
+    border-bottom: 1px solid #dae1eb;
+    gap: 20px;
+  }
+  nav button,
+  .flat,
+  .mini {
+    border: 0;
+    background: none;
+    color: #566782;
+    padding: 8px;
+  }
+  .mini {
+    padding: 6px;
+  }
+  nav button {
+    padding: 10px 2px;
+    border-radius: 0;
+    border-bottom: 3px solid transparent;
+  }
+  nav .active {
+    color: #1061ce;
+    border-color: currentColor;
+  }
+  .row,
+  .card,
+  dialog {
+    background: white;
+    border: 1px solid #dde4ec;
+    border-radius: 14px;
+    box-shadow: 0 2px 3px #22344d04;
+  }
+  .row {
+    padding: 12px 14px;
+    margin: 8px 0;
+    gap: 5px;
+  }
+  .row.drag {
+    border-color: #1465de;
+    background: #edf5ff;
+  }
+  .row .grow {
+    text-align: left;
+    display: block;
+    padding: 0 6px;
+    color: inherit;
+  }
+  .tile {
+    padding: 10px;
+    display: flex;
+    background: #edf4ff;
+    color: #2764b6;
+    border-radius: 11px;
+    margin: 0 4px;
+  }
+  .grip {
+    display: flex;
+    color: #98a4b6;
+    cursor: grab;
+  }
+  .off .tile,
+  .off .grow {
+    opacity: 0.54;
+  }
+  .card {
+    padding: 22px;
+  }
+  .preview {
+    background: #e4eaf3;
+    border-radius: 21px;
+    padding: 21px;
+    position: sticky;
+    top: 20px;
+    align-self: start;
+  }
+  .screen {
+    margin: 17px 0;
+    border-radius: 15px;
+    background: white;
+    box-shadow: 0 5px 16px #31476a12;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    padding-bottom: 16px;
+  }
+  .link {
+    padding: 11px 14px;
+    gap: 18px;
+    margin: 3px 8px;
+    border-radius: 23px;
+    font-size: 14px;
+    font-weight: 530;
+  }
+  .link:first-child {
+    padding: 18px 14px;
+    font-size: 17px;
+  }
+  .link small {
+    color: inherit;
+    opacity: 0.8;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    background: #159a76;
+    border-radius: 50%;
+  }
+  .badge {
+    background: #d64548;
+    border-radius: 16px;
+    color: white;
+    padding: 1px 7px;
+    font-size: 12px;
+  }
+  label {
+    display: block;
+    font-size: 14px;
+    font-weight: 590;
+    margin: 15px 0;
+  }
+  input:not([type="checkbox"]),
+  select,
+  textarea {
+    display: block;
+    width: 100%;
+    margin-top: 5px;
+    font-weight: 400;
+  }
+  input[type="checkbox"] {
+    accent-color: #1463db;
+    width: 17px;
+    height: 17px;
+    vertical-align: middle;
+  }
+  textarea {
+    height: 35vh;
+    font: 13px/1.55 monospace;
+    resize: vertical;
+  }
+  dialog {
+    width: min(490px, 95vw);
+    color: inherit;
+    padding: 24px;
+  }
+  dialog::backdrop {
+    background: #12233e66;
+  }
+  .danger {
+    color: #b3293b;
+  }
+  .icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+    max-height: 136px;
+    overflow: auto;
+    margin: 6px 0;
+  }
+  .wrap {
+    flex-wrap: wrap;
+  }
+  .space {
+    margin-top: 20px;
+  }
+  .full {
+    width: 100%;
+    margin-top: 12px;
+  }
+  .err {
+    color: #ad2035;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  hr {
+    border: 0;
+    border-top: 1px solid #dce2ec;
+  }
+  summary {
+    cursor: pointer;
+  }
+  a {
+    color: #125cca;
+  }
+  @media (max-width: 870px) {
+    main {
+      grid-template-columns: 100%;
+      max-width: 670px;
+      margin-top: 20px;
+    }
+    .preview {
+      position: static;
+    }
+    .screen {
+      max-width: 320px;
+      margin: 16px auto;
+    }
+    .row {
+      padding: 10px 4px;
+      gap: 0;
+    }
+    .tile {
+      padding: 6px;
+    }
+    .grip {
+      display: none;
+    }
+    .brand {
+      width: 100%;
+    }
+    header {
+      gap: 5px;
+    }
+    header button {
+      padding: 9px;
+    }
+    .mini {
+      padding: 5px;
+    }
+    nav {
+      gap: 12px;
+    }
+    h1 {
+      font-size: 25px;
+    }
+  }
+  #choices {
+    height: min(48vh, 460px);
+    overflow: auto;
+    margin: 12px 0;
+    overscroll-behavior: contain;
+  }
+  #choices > small {
+    background: #f2f6fb;
+    padding: 7px 10px;
+    font-weight: 650;
+    color: #385273;
+    position: sticky;
+    top: 0;
+  }
+  #choices label {
+    margin: 0;
+    padding: 9px 10px;
+    cursor: pointer;
+    border-radius: 8px;
+  }
+  #choices svg {
+    color: #356bc6;
+  }
+  #choices label:hover,
+  #choices label:has(:checked) {
+    background: #edf5ff;
+  }
+  #choices label:has(:disabled) {
+    opacity: 0.6;
+    cursor: default;
+  }
+  #choices input {
+    flex: none;
+  }
+  #choices label small {
+    font-weight: 400;
+    font-size: 12px;
+  }
+  #modal:has(#choices) {
+    width: min(530px, 96vw);
+  }
+  @media (max-width: 460px) {
+    #modal:has(#choices) {
+      padding: 14px;
+    }
+  }
+</style>
+<header>
+  <button class="mini" id="menu" title="Menu">☰</button>
+  <div class="brand"><span class="logo" id="logo"></span>Sidebar Studio</div>
+  <button id="undo" title="Undo"></button
+  ><button id="redo" title="Redo"></button><button id="importer">Import</button
+  ><button id="exporter">Export</button><button id="backups">Backups</button
+  ><button id="apply" class="primary">Save &amp; Apply</button>
+</header>
+<main>
+  <section>
+    <div class="flex wrap">
+      <div class="grow">
+        <h1>Custom Sidebar</h1>
+        <p id="status"></p>
+      </div>
+    </div>
+    <div class="flex space wrap">
+      <button id="fromSettings">＋ From Settings</button
+      ><button id="add" class="primary">＋ Add item</button>
+    </div>
+    <nav id="tabs"></nav>
+    <div id="content"></div>
+  </section>
+  <aside class="preview">
+    <div class="flex">
+      <span class="dot"></span><b class="grow">Live preview</b
+      ><small id="count"></small>
+    </div>
+    <div class="screen" id="screen"></div>
+    <small
+      >Estimated layout for this profile. Other panels, permissions and
+      templates may change what you see in Home Assistant.</small
+    >
+  </aside>
+</main>
+<dialog id="modal">
+  <div class="flex">
+    <h2 class="grow" id="heading"></h2>
+    <button class="mini" id="close" aria-label="Close">✕</button>
+  </div>
+  <div id="body"></div>
+  <p id="error" class="err"></p>
+</dialog>
