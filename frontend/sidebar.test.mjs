@@ -187,3 +187,51 @@ test("a hidden built-in with a missing title retains its name but is never infer
   );
   assert.ok(!result.unavailable.some(([key]) => key === "todo"));
 });
+
+test("stock sidebar icons survive missing panel metadata, hiding and custom icons", async () => {
+  const standard = {
+    home: "mdi:home",
+    map: "mdi:map",
+    energy: "mdi:lightning-bolt",
+    logbook: "mdi:format-list-bulleted-type",
+    history: "mdi:chart-box",
+    "media-browser": "mdi:play-box-multiple",
+    todo: "mdi:clipboard-list",
+    light: "mdi:lamps",
+    security: "mdi:security",
+    climate: "mdi:home-thermometer",
+    maintenance: "mdi:wrench",
+    calendar: "mdi:calendar",
+  };
+  const client = hass({ hiddenPanels: ["map", "media-browser", "todo"] });
+  client.panels = Object.fromEntries(
+    Object.keys(standard).map((key) => [key, { title: key }]),
+  );
+  const { active, other, unavailable } = await discover(client, []);
+  assert.deepEqual(unavailable, []);
+  assert.deepEqual(
+    Object.fromEntries(
+      [...active, ...other].map(([key, , icon]) => [key, icon]),
+    ),
+    standard,
+  );
+  client.panels.map.icon = "mdi:map-marker";
+  client.panels.home.icon = "mdi:home-heart";
+  client.panels.code = {
+    title: "Studio Code Server",
+    icon: "mdi:microsoft-visual-studio-code",
+  };
+  const custom = await discover(client, []);
+  assert.equal(
+    custom.other.find(([key]) => key === "map")[2],
+    "mdi:map-marker",
+  );
+  assert.equal(
+    custom.active.find(([key]) => key === "home")[2],
+    "mdi:home-heart",
+  );
+  assert.equal(
+    custom.active.find(([key]) => key === "code")[2],
+    "mdi:microsoft-visual-studio-code",
+  );
+});

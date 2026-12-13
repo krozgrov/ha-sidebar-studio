@@ -1,3 +1,4 @@
+import { stockIcon } from "./sidebar.mjs";
 import { parseDocument, stringify } from "yaml";
 import * as mdi from "@mdi/js";
 import defaults from "./settings.json";
@@ -56,7 +57,12 @@ export function mount(root, initial, api) {
     symbol = (x) =>
       x.section_header
         ? "format-header-2"
-        : x.icon || panel(x)?.[2] || "view-dashboard-outline";
+        : x.icon ||
+          panel(x)?.[2] ||
+          (!x.new_item &&
+            x.match === "href" &&
+            stockIcon(x.item.replace(/^\//, ""))) ||
+          "view-dashboard-outline";
   const btn = (id, t, cls = "") =>
       '<button class="' + cls + '" id="' + id + '">' + t + "</button>",
     field = (k, t, v = "", hint = "") =>
@@ -403,8 +409,9 @@ export function mount(root, initial, api) {
         const row = document.createElement("div");
         row.className = "row unavailable";
         row.innerHTML =
-          icon("information-outline") +
-          '<div class="grow"><b>' +
+          '<span class="tile">' +
+          icon(stockIcon(path)) +
+          '</span><div class="grow"><b>' +
           esc(title) +
           "</b><small>Unavailable · /" +
           esc(path) +
