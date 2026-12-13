@@ -39,7 +39,9 @@ export function mount(root, initial, api) {
       '"/></svg>'
     );
   }
-  const catalog = panels.map(([k, n, i]) => ["/" + k, n, i]);
+  const catalog = [...panels, ...initial.otherPanels].map(
+    ([k, n, i, reason]) => ["/" + k, n, i, reason],
+  );
   function panel(x) {
     return (
       !x.new_item &&
@@ -120,8 +122,9 @@ export function mount(root, initial, api) {
     redo: "redo",
   }))
     $(k).innerHTML = icon(i);
-  function extra() {
+  function extra(inactive = false) {
     return catalog
+      .filter(([, , , reason]) => Boolean(reason) === inactive)
       .filter(
         ([k]) =>
           !items().some(
@@ -324,6 +327,50 @@ export function mount(root, initial, api) {
         '<small class="space">Drag a panel to create a rule for it. Other panels follow in Home Assistant’s own order. Removing a rule lets Home Assistant decide visibility. Use the eye to hide a panel.</small>',
     );
     $("more").onclick = add;
+    renderOtherPanels(box);
+  }
+  function renderOtherPanels(box) {
+    const other = extra(true);
+    if (!other.length) return;
+    const section = document.createElement("section");
+    section.id = "otherPanels";
+    section.innerHTML =
+      '<h2 class="space">Other panels (' +
+      other.length +
+      ")</h2><p>These panels are outside the preview. To restore a native item for yourself, use Home Assistant’s sidebar editor. Adding a shortcut creates a separate link for this configuration.</p>";
+    for (const x of other) {
+      const [href, title, iconName, reason] = panel(x);
+      const row = document.createElement("div");
+      row.className = "row available";
+      row.innerHTML =
+        '<span class="tile">' +
+        icon(iconName) +
+        '</span><div class="grow"><b>' +
+        esc(title) +
+        "</b><small>" +
+        esc(reason) +
+        " · " +
+        esc(href) +
+        "</small></div><button>Add shortcut</button>";
+      row.querySelector("button").onclick = () => {
+        let label = title;
+        let suffix = 2;
+        while (items().some((rule) => rule.item === label))
+          label = title + " " + suffix++;
+        edit({ new_item: true, item: label, href, icon: iconName });
+      };
+      section.append(row);
+    }
+    box.append(section);
+    const jump = document.createElement("button");
+    jump.className = "flat";
+    jump.textContent = "Other panels (" + other.length + ") ↓";
+    jump.onclick = () => {
+      section.scrollIntoView({ block: "start" });
+      section.querySelector("button").focus({ preventScroll: true });
+    };
+    box.querySelector(".flex").classList.add("wrap");
+    box.querySelector(".flex").append(jump);
   }
   function ranks() {
     if (items().some((x) => x.order != null))
