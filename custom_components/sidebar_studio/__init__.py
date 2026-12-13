@@ -37,7 +37,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         webcomponent_name="ha-sidebar-studio",
         sidebar_title="Sidebar Studio",
         sidebar_icon="mdi:page-layout-sidebar-left",
-        module_url=MODULE + "?v=0.1.0",
+        module_url=MODULE + "?v=0.1.1",
         require_admin=True,
         embed_iframe=False,
         trust_external=False,
