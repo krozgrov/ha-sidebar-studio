@@ -22,18 +22,6 @@ If you find this integration useful, consider supporting development.
 - **Unavailable panels** lists built-in pages that Home Assistant hasn’t registered for your account, without offering a broken shortcut.
 - The editor and preview use Home Assistant’s native icons when no custom icon is set.
 
-## [0.1.2 – Find hidden panels](https://github.com/krozgrov/ha-sidebar-studio/releases/tag/0.1.2)
-
-- Open **Items → Other panels** to find registered panels missing from your sidebar, including Media. Each entry shows its path and visibility status.
-- Choose **Add shortcut** to create a link in the current configuration. Your personal Home Assistant sidebar preferences stay unchanged.
-- Panels already covered by a rule or shortcut stay out of the extra list.
-
-## [0.1.1 – Sidebar visibility and icons](https://github.com/krozgrov/ha-sidebar-studio/releases/tag/0.1.1)
-
-- The editor uses the names and order of visible sidebar items when available. Otherwise, it checks the signed-in user’s sidebar preferences.
-- Hidden panels and fixed navigation items such as Settings no longer appear automatically in the menu list. Existing YAML rules remain editable.
-- Sidebar Studio now includes light and dark logos and updated icons.
-
 [View all releases](https://github.com/krozgrov/ha-sidebar-studio/releases)
 
 ---
