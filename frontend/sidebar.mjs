@@ -120,3 +120,15 @@ export async function discover(hass, rendered) {
     .map(([key, { title }]) => [key, title]);
   return { active, other, unavailable };
 }
+
+// A missing button alone may be the result of the saved Custom Sidebar rule.
+// A draft that explicitly shows it must be able to override that snapshot.
+export function visibility(hide, reason) {
+  const native = Boolean(reason) && reason !== "Visibility unknown" &&
+    (reason !== "Hidden from this sidebar" || hide == null);
+  const off = native || hide === true;
+  const action = native ? "How to show this panel"
+    : typeof hide === "string" ? "Visibility controlled by template"
+    : off ? "Show" : "Hide";
+  return { native, off, action };
+}

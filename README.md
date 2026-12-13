@@ -16,11 +16,12 @@ If you find this integration useful, consider supporting development.
 
 ---
 
-## [0.1.3 – Default panels and native icons](https://github.com/krozgrov/ha-sidebar-studio/releases/tag/0.1.3)
+## [0.1.4 – One menu for visible and hidden panels](https://github.com/krozgrov/ha-sidebar-studio/releases/tag/0.1.4)
 
-- **Items → Hidden panels** shows why a panel is missing. The menu list labels items hidden by Custom Sidebar rules.
-- **Unavailable panels** lists built-in pages that Home Assistant hasn’t registered for your account, without offering a broken shortcut.
-- The editor and preview use Home Assistant’s native icons when no custom icon is set.
+**Items → Menu order** now shows visible and hidden panels together. Hidden items have a crossed-out eye and stay out of the preview.
+
+- Select the crossed-out eye to show an item hidden by Custom Sidebar. For panels hidden in Home Assistant, the eye explains where to restore them or add a separate shortcut.
+- Unavailable panels remain separate because Home Assistant has no registered page for them.
 
 [View all releases](https://github.com/krozgrov/ha-sidebar-studio/releases)
 
@@ -29,7 +30,7 @@ If you find this integration useful, consider supporting development.
 # **Sidebar Studio Features**
 
 - **Items** — Drag panels into order or use the arrows. Change labels and icons, hide items, and add custom links or section headings.
-- **Hidden panels** — Check which panels are hidden in your profile or in Home Assistant. Rules hidden by Custom Sidebar stay in the menu list with a label. Missing built-in pages appear under **Unavailable panels** without a shortcut button.
+- **Menu order** — Visible and hidden panels share one list. A crossed-out eye marks hidden items and the label explains why. Missing built-in pages appear under **Unavailable panels** without a shortcut button.
 - **From Settings** — Search for pages such as Automations, Backups and Devices. Select several shortcuts at once or paste the Settings URL for a specific device.
 - **Appearance** — Change the sidebar title, subtitle, colors and startup mode.
 - **Profiles** — Create exceptions for specific users or devices.
@@ -85,7 +86,7 @@ Setup leaves your configuration file unchanged.
 
 ## Find a hidden panel
 
-Open **Items → Hidden panels**. To restore an original item for your account, open **Profile → Appearance → Edit** and choose **Show**. If a dashboard is off for everyone, check **Settings → Dashboards**. **Add shortcut** creates a separate link and leaves the native sidebar settings alone.
+Open **Items → Menu order**. Select the crossed-out eye to show a panel hidden by Custom Sidebar or see how to restore it in Home Assistant. To restore an original item for your account, open **Profile → Appearance → Edit** and choose **Show**. If a dashboard is off for everyone, check **Settings → Dashboards**. **Add shortcut** creates a separate link and leaves the native sidebar settings alone.
 
 Sidebar Studio checks the [built-in dashboards](https://www.home-assistant.io/dashboards/dashboards/) plus Calendar and Media. To-do lists may be unavailable until a to-do integration loads. [Home Assistant keeps Settings, Notifications and the user profile fixed](https://www.home-assistant.io/dashboards/customizing-the-sidebar/) at the bottom.
 
