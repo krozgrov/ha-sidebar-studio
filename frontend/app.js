@@ -171,7 +171,7 @@ export function mount(root, initial, api) {
           (nativeReason(x) !== "Visibility unknown" || items().includes(x)))
         .sort((a, b) => !!a.bottom - !!b.bottom);
     const color = (k, d) => (CSS.supports("color", c[k]) ? c[k] : d);
-    s.style.backgroundColor = color("sidebar_background", "white");
+    s.style.backgroundColor = color("sidebar_background", "var(--sidebar-background-color, var(--studio-surface))");
     s.innerHTML =
       '<div class="link">' +
       icon("menu") +
@@ -187,11 +187,12 @@ export function mount(root, initial, api) {
       const selected = first && !x.section_header;
       if (selected) {
         first = false;
-        el.style.backgroundColor = color("selection_background", "#e2f1ff");
+        el.style.backgroundColor = color("selection_background", "var(--studio-tint)");
       }
       el.style.color = color(
         selected ? "text_color_selected" : "text_color",
-        selected ? "#076fba" : "#334156",
+        selected ? "var(--sidebar-selected-text-color, var(--studio-accent))"
+          : "var(--sidebar-text-color, var(--studio-text))",
       );
       el.innerHTML =
         (x.section_header ? "" : icon(symbol(x))) +
@@ -207,7 +208,8 @@ export function mount(root, initial, api) {
       if (el.querySelector("svg"))
         el.querySelector("svg").style.color = color(
           selected ? "icon_color_selected" : "icon_color",
-          "inherit",
+          selected ? "var(--sidebar-selected-icon-color, currentColor)"
+            : "var(--sidebar-icon-color, currentColor)",
         );
       s.append(el);
       if (x.divider === true) s.append(document.createElement("hr"));
@@ -283,7 +285,7 @@ export function mount(root, initial, api) {
           : "") +
         (x.bottom ? " · Bottom" : "") +
         (typeof x.hide === "string" ? " · Dynamic" : "") +
-        "</small></button>" +
+        '</small></button><div class="row-actions">' +
         [
           "chevron-up",
           "chevron-down",
@@ -303,7 +305,7 @@ export function mount(root, initial, api) {
               icon(k) +
               "</button>",
           )
-          .join("");
+          .join("") + "</div>";
       const [a, u, d, h, e] = el.querySelectorAll("button");
       a.onclick = e.onclick = () =>
         edit(x, automatic ? undefined : index, position);
