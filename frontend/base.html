@@ -8,10 +8,21 @@
     overflow: auto;
     box-sizing: border-box;
     margin: 0;
-    color-scheme: light;
-    background: #f5f7fa;
-    color: #19283e;
-    font: 15px/1.45 system-ui;
+    --studio-surface: var(--card-background-color, var(--ha-card-background, #fff));
+    --studio-bg: var(--primary-background-color, #fafafa);
+    --studio-text: var(--primary-text-color, #212121);
+    --studio-muted: var(--secondary-text-color, #606060);
+    --studio-accent: var(--primary-color, #007eab);
+    --studio-line: var(--divider-color, rgba(128, 128, 128, 0.25));
+    --studio-tint: color-mix(in srgb, var(--studio-accent) 12%, var(--studio-surface));
+    --studio-radius: var(--ha-card-border-radius, 12px);
+    color-scheme: inherit;
+    container-type: inline-size;
+    min-width: 0;
+    background: var(--studio-bg);
+    color: var(--studio-text);
+    overflow-wrap: anywhere;
+    font: 15px/1.45 var(--ha-font-family-body, Roboto, system-ui, sans-serif);
   }
   header,
   nav,
@@ -25,9 +36,9 @@
     gap: 10px;
   }
   header {
-    background: white;
-    border-bottom: 1px solid #dde4ed;
-    padding: 16px max(4%, (100% - 1090px)/2);
+    background: var(--studio-surface);
+    border-bottom: 1px solid var(--studio-line);
+    padding: 10px max(4%, (100% - 1090px)/2);
     flex-wrap: wrap;
   }
   .brand {
@@ -37,8 +48,8 @@
     margin-right: auto;
   }
   .logo {
-    background: #1067df;
-    color: white;
+    background: var(--studio-accent);
+    color: var(--text-primary-color, #fff);
     padding: 8px;
     border-radius: 12px;
     display: flex;
@@ -56,8 +67,8 @@
     font: inherit;
     color: inherit;
     padding: 10px 13px;
-    background: white;
-    border: 1px solid #d9e0ea;
+    background: var(--studio-surface);
+    border: 1px solid var(--studio-line);
     border-radius: 10px;
     min-width: 0;
   }
@@ -69,25 +80,26 @@
     gap: 7px;
   }
   button:hover {
-    background: #eef4ff;
-    color: #125ccc;
+    background: var(--studio-tint);
+    color: var(--studio-accent);
   }
   button:disabled {
     opacity: 0.32;
     cursor: default;
   }
   .primary {
-    background: #1263d6;
+    background: var(--studio-accent);
     border-color: transparent;
-    color: white;
+    color: var(--text-primary-color, #fff);
   }
   .primary:hover {
-    background: #084da9;
-    color: white;
+    background: color-mix(in srgb, var(--studio-accent) 88%, black);
+    color: var(--text-primary-color, #fff);
   }
   main {
     width: min(1090px, 92%);
-    margin: 34px auto;
+    margin: 28px auto;
+    padding-bottom: env(safe-area-inset-bottom);
     display: grid;
     grid-template-columns: minmax(0, 1fr) 330px;
     gap: 36px;
@@ -108,7 +120,7 @@
   p,
   small,
   .muted {
-    color: #61718a;
+    color: var(--studio-muted);
   }
   small {
     font-size: 13px;
@@ -121,7 +133,7 @@
   }
   nav {
     margin: 24px 0 18px;
-    border-bottom: 1px solid #dae1eb;
+    border-bottom: 1px solid var(--studio-line);
     gap: 20px;
   }
   nav button,
@@ -129,7 +141,7 @@
   .mini {
     border: 0;
     background: none;
-    color: #566782;
+    color: var(--studio-muted);
     padding: 8px;
   }
   .mini {
@@ -141,25 +153,29 @@
     border-bottom: 3px solid transparent;
   }
   nav .active {
-    color: #1061ce;
+    color: var(--studio-accent);
     border-color: currentColor;
   }
   .row,
   .card,
   dialog {
-    background: white;
-    border: 1px solid #dde4ec;
-    border-radius: 14px;
-    box-shadow: 0 2px 3px #22344d04;
+    background: var(--studio-surface);
+    border: 1px solid var(--studio-line);
+    border-radius: var(--studio-radius);
+    box-shadow: var(--ha-card-box-shadow, none);
   }
   .row {
     padding: 12px 14px;
     margin: 8px 0;
     gap: 5px;
   }
+  .row-actions {
+    display: flex;
+    gap: 4px;
+  }
   .row.drag {
-    border-color: #1465de;
-    background: #edf5ff;
+    border-color: var(--studio-accent);
+    background: var(--studio-tint);
   }
   .row .grow {
     text-align: left;
@@ -170,26 +186,27 @@
   .tile {
     padding: 10px;
     display: flex;
-    background: #edf4ff;
-    color: #2764b6;
+    background: var(--studio-tint);
+    color: var(--studio-accent);
     border-radius: 11px;
     margin: 0 4px;
   }
   .grip {
     display: flex;
-    color: #98a4b6;
+    color: var(--studio-muted);
     cursor: grab;
   }
   .off .tile,
   .off .grow {
-    opacity: 0.54;
+    color: var(--studio-muted);
   }
   .card {
     padding: 22px;
   }
   .preview {
-    background: #e4eaf3;
-    border-radius: 21px;
+    background: var(--studio-surface);
+    border: 1px solid var(--studio-line);
+    border-radius: var(--studio-radius);
     padding: 21px;
     position: sticky;
     top: 20px;
@@ -198,8 +215,9 @@
   .screen {
     margin: 17px 0;
     border-radius: 15px;
-    background: white;
-    box-shadow: 0 5px 16px #31476a12;
+    background: var(--studio-surface);
+    border: 1px solid var(--studio-line);
+    color: var(--sidebar-text-color, var(--studio-text));
     overflow: hidden;
     overflow-wrap: anywhere;
     padding-bottom: 16px;
@@ -223,13 +241,13 @@
   .dot {
     width: 8px;
     height: 8px;
-    background: #159a76;
+    background: var(--success-color, #159a76);
     border-radius: 50%;
   }
   .badge {
-    background: #d64548;
+    background: var(--error-color, #b3261e);
     border-radius: 16px;
-    color: white;
+    color: var(--text-primary-color, #fff);
     padding: 1px 7px;
     font-size: 12px;
   }
@@ -248,7 +266,7 @@
     font-weight: 400;
   }
   input[type="checkbox"] {
-    accent-color: #1463db;
+    accent-color: var(--studio-accent);
     width: 17px;
     height: 17px;
     vertical-align: middle;
@@ -259,15 +277,19 @@
     resize: vertical;
   }
   dialog {
-    width: min(490px, 95vw);
+    width: min(490px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow: auto;
+    overscroll-behavior: contain;
     color: inherit;
     padding: 24px;
   }
   dialog::backdrop {
-    background: #12233e66;
+    background: rgb(0 0 0 / 48%);
   }
   .danger {
-    color: #b3293b;
+    color: var(--error-color, #b3261e);
   }
   .icons {
     display: grid;
@@ -287,73 +309,183 @@
     margin-top: 12px;
   }
   .err {
-    color: #ad2035;
+    color: var(--error-color, #b3261e);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
   hr {
     border: 0;
-    border-top: 1px solid #dce2ec;
+    border-top: 1px solid var(--studio-line);
   }
   summary {
     cursor: pointer;
   }
   a {
-    color: #125cca;
+    color: var(--studio-accent);
   }
-  @media (max-width: 870px) {
+  main > *, .flex > *, .brand, .row, .card {
+    min-width: 0;
+  }
+  button, input, select, textarea {
+    max-width: 100%;
+    accent-color: var(--studio-accent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--studio-accent);
+    outline-offset: 1px;
+  }
+  .badge {
+    max-width: 40%;
+    overflow-wrap: anywhere;
+  }
+  .tools {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #menu, #undo, #redo, #close {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    flex: none;
+  }
+  @container (max-width: 920px) {
     main {
-      grid-template-columns: 100%;
-      max-width: 670px;
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 680px;
       margin-top: 20px;
+      gap: 20px;
     }
     .preview {
       position: static;
     }
     .screen {
-      max-width: 320px;
+      max-width: 360px;
       margin: 16px auto;
-    }
-    .row {
-      padding: 10px 4px;
-      gap: 0;
-    }
-    .tile {
-      padding: 6px;
     }
     .grip {
       display: none;
     }
-    .brand {
-      width: 100%;
+    .row {
+      padding: 10px;
+      gap: 2px;
     }
     header {
-      gap: 5px;
+      gap: 4px;
+      padding: 6px 12px 12px;
     }
-    header button {
-      padding: 9px;
+    .tools {
+      width: 100%;
+      justify-content: end;
+    }
+    .mini, button {
+      min-height: 44px;
     }
     .mini {
-      padding: 5px;
+      min-width: 44px;
     }
-    nav {
-      gap: 12px;
+    .icons {
+      grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
     }
     h1 {
-      font-size: 25px;
+      font-size: 24px;
+    }
+  }
+  @container (max-width: 540px) {
+    main {
+      width: calc(100% - 24px);
+    }
+    .brand {
+      font-size: 17px;
+      letter-spacing: normal;
+    }
+    .logo {
+      display: none;
+    }
+    .tools {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.1fr 1.6fr;
+      gap: 4px;
+    }
+    .tools button {
+      padding: 6px 5px;
+      font-size: 13px;
+    }
+    .card, .preview {
+      padding: 14px;
+    }
+    .row:not(.unavailable) {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      padding: 10px 10px 4px;
+    }
+    .row:not(.unavailable) .tile {
+      grid-area: 1 / 1;
+      justify-self: start;
+      margin: 0;
+    }
+    .row:not(.unavailable) .grow {
+      grid-area: 1 / 2 / 2 / -1;
+      padding-inline-start: 6px;
+    }
+    .row-actions {
+      grid-column: 1 / -1;
+      border-top: 1px solid var(--studio-line);
+      margin-top: 6px;
+    }
+    .row-actions button {
+      flex: 1;
+    }
+    nav {
+      margin: 14px 0;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    nav button {
+      padding-inline: 3px;
+    }
+    #content > .flex, #body .flex:not(label) {
+      flex-wrap: wrap;
+    }
+    #content > .flex h2 {
+      flex-basis: 100%;
+    }
+    #content > .flex {
+      gap: 2px;
+    }
+    #body .flex > button {
+      flex: 1 1 115px;
+    }
+    .actions button {
+      flex: 1 1 auto;
+      padding-inline: 6px;
+    }
+    input:not([type=checkbox]), select, textarea {
+      font-size: 16px;
+    }
+    dialog {
+      padding: 14px;
+    }
+  }
+  @container (max-width: 350px) {
+    .tools {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    nav button {
+      font-size: 13px;
     }
   }
   #choices {
-    height: min(48vh, 460px);
+    max-height: min(45dvh, 460px);
     overflow: auto;
     margin: 12px 0;
     overscroll-behavior: contain;
   }
   #choices > small {
-    background: #f2f6fb;
+    background: var(--studio-bg);
     padding: 7px 10px;
     font-weight: 650;
-    color: #385273;
+    color: var(--studio-muted);
     position: sticky;
     top: 0;
   }
@@ -364,11 +496,11 @@
     border-radius: 8px;
   }
   #choices svg {
-    color: #356bc6;
+    color: var(--studio-accent);
   }
   #choices label:hover,
   #choices label:has(:checked) {
-    background: #edf5ff;
+    background: var(--studio-tint);
   }
   #choices label:has(:disabled) {
     opacity: 0.6;
@@ -394,9 +526,9 @@
   <button class="mini" id="menu" title="Menu">☰</button>
   <div class="brand"><span class="logo" id="logo"></span>Sidebar Studio</div>
   <button id="undo" title="Undo"></button
-  ><button id="redo" title="Redo"></button><button id="importer">Import</button
+  ><button id="redo" title="Redo"></button><div class="tools"><button id="importer">Import</button
   ><button id="exporter">Export</button><button id="backups">Backups</button
-  ><button id="apply" class="primary">Save &amp; Apply</button>
+  ><button id="apply" class="primary">Save &amp; Apply</button></div>
 </header>
 <main>
   <section>
@@ -406,7 +538,7 @@
         <p id="status"></p>
       </div>
     </div>
-    <div class="flex space wrap">
+    <div class="flex space wrap actions">
       <button id="fromSettings">＋ From Settings</button
       ><button id="add" class="primary">＋ Add item</button>
     </div>

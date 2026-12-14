@@ -16,12 +16,12 @@ If you find this integration useful, consider supporting development.
 
 ---
 
-## [0.1.4 – One menu for visible and hidden panels](https://github.com/krozgrov/ha-sidebar-studio/releases/tag/0.1.4)
+## [0.1.5 – Home Assistant themes and mobile layout](https://github.com/krozgrov/ha-sidebar-studio/releases/tag/0.1.5)
 
-**Items → Menu order** now shows visible and hidden panels together. Hidden items have a crossed-out eye and stay out of the preview.
+Sidebar Studio follows your Home Assistant theme. The preview uses your custom sidebar colors when set.
 
-- Select the crossed-out eye to show an item hidden by Custom Sidebar. For panels hidden in Home Assistant, the eye explains where to restore them or add a separate shortcut.
-- Unavailable panels remain separate because Home Assistant has no registered page for them.
+- On narrow screens, menu controls move below the item name and the preview sits below the editor.
+- Tabs, settings dialogs and long links fit smaller screens, with larger touch targets for editing and reordering.
 
 [View all releases](https://github.com/krozgrov/ha-sidebar-studio/releases)
 
