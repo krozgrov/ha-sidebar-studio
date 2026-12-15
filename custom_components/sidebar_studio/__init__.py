@@ -8,7 +8,9 @@ import voluptuous as vol
 from homeassistant.components import frontend, panel_custom, websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 
 from .storage import Invalid, process
@@ -60,8 +62,8 @@ def installed_apps(hass):
         from homeassistant.components.hassio.coordinator import get_addons_list
 
         return [[a["slug"], a["name"]] for a in get_addons_list(hass)]
-    except Exception:
-        _LOGGER.debug("Installed app list unavailable", exc_info=True)
+    except (HomeAssistantError, ImportError, KeyError, TypeError, ValueError):
+        _LOGGER.debug("Installed app list unavailable")
         return []
 
 
@@ -111,7 +113,9 @@ async def handle(hass, connection, msg):
                         )
                     sensor = hass.states.get(SENSOR)
                     result["refreshed"] = bool(
-                        sensor and sensor.attributes.get("config") == result["config"]
+                        sensor
+                        and sensor.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE)
+                        and sensor.attributes.get("config") == result["config"]
                     )
             except Exception:  # noqa: BLE001 - report partial success after writing
                 _LOGGER.warning(

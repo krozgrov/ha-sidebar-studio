@@ -8,6 +8,7 @@
       }
     },
     "abort": {
+      "already_configured": "Sidebar Studio is already configured.",
       "single_instance_allowed": "Sidebar Studio is already configured."
     }
   }
