@@ -16,12 +16,9 @@ If you find this integration useful, consider supporting development.
 
 ---
 
-## [0.1.5 – Home Assistant themes and mobile layout](https://github.com/krozgrov/ha-sidebar-studio/releases/tag/0.1.5)
+## 0.2.0 – Pinned items and sidebar controls
 
-Sidebar Studio follows your Home Assistant theme. The preview uses your custom sidebar colors when set.
-
-- On narrow screens, menu controls move below the item name and the preview sits below the editor.
-- Tabs, settings dialogs and long links fit smaller screens, with larger touch targets for editing and reordering.
+Use the pin button to put a shortcut above Settings. Move entries between the main menu and the bottom of the sidebar with drag and drop, or use the pin and arrows on a phone. The preview shows both groups.
 
 [View all releases](https://github.com/krozgrov/ha-sidebar-studio/releases)
 
@@ -30,10 +27,10 @@ Sidebar Studio follows your Home Assistant theme. The preview uses your custom s
 # **Sidebar Studio Features**
 
 - **Items** — Drag panels into order or use the arrows. Change labels and icons, hide items, and add custom links or section headings.
-- **Menu order** — Visible and hidden panels share one list. A crossed-out eye marks hidden items and the label explains why. Missing built-in pages appear under **Unavailable panels** without a shortcut button.
+- **Menu order and Pinned to bottom** — Hidden panels stay in their group. A crossed-out eye marks hidden items and the label explains why. Missing built-in pages appear under **Unavailable panels** without a shortcut button.
 - **From Settings** — Search for pages such as Automations, Backups and Devices. Select several shortcuts at once or paste the Settings URL for a specific device.
-- **Appearance** — Change the sidebar title, subtitle, colors and startup mode.
-- **Profiles** — Create exceptions for specific users or devices.
+- **Appearance** — Set sidebar colors, startup mode and widths. Override colors for individual items in the item editor.
+- **Profiles** — Include or exclude users and devices. Filter by administrator or owner status and choose whether all or any conditions must match.
 - **YAML** — Review all profiles, import a trusted configuration or export a draft.
 - **Backups** — Restore any of the last 20 saved copies.
 
@@ -89,6 +86,19 @@ Setup leaves your configuration file unchanged.
 Open **Items → Menu order**. Select the crossed-out eye to show a panel hidden by Custom Sidebar or see how to restore it in Home Assistant. To restore an original item for your account, open **Profile → Appearance → Edit** and choose **Show**. If a dashboard is off for everyone, check **Settings → Dashboards**. **Add shortcut** creates a separate link and leaves the native sidebar settings alone.
 
 Sidebar Studio checks the [built-in dashboards](https://www.home-assistant.io/dashboards/dashboards/) plus Calendar and Media. To-do lists may be unavailable until a to-do integration loads. [Home Assistant keeps Settings, Notifications and the user profile fixed](https://www.home-assistant.io/dashboards/customizing-the-sidebar/) at the bottom.
+
+## Pin items and edit fixed navigation
+
+In **Items**, select the pin to move a panel above Settings. Use the arrows to position it. Select the crossed-out pin to send it back to the main menu. Settings, Notifications and Profile can also be moved, renamed or hidden. Keep a way to reach Settings and Sidebar Studio.
+
+Custom Sidebar places explicitly ordered items first. Editing a fixed item may add rules for the fixed items above it to preserve their order. Notifications matches by its translated text, so check the label when sharing a configuration across languages. Profile uses the signed-in user’s name in the preview. Home Assistant permissions still apply.
+
+## Sidebar behavior and actions
+
+- Under **Appearance → Sidebar behavior**, enter a width such as `280` or `18rem` and optionally a drawer width such as `85vw`. Choose whether Home Assistant’s native sidebar editor is available.
+- A default landing path can redirect on reload. To keep direct links working, enter exceptions such as `/sidebar-studio` and `/config/*` on separate lines.
+- Under **Edit → Link and click action**, choose a link target, navigate to a local path, call a service, open an entity or restart dialog, or supply trusted JavaScript. Optional service data uses a JSON object. Use an empty destination for new action-only items or `#` for an existing item. The preview never runs actions.
+- Under **Profiles**, select a profile and return to **Profiles → Edit conditions** to change its matching rules. Each profile is previewed separately.
 
 ## Add a Settings shortcut
 

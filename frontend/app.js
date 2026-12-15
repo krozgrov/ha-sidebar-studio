@@ -1,3 +1,12 @@
+import {
+  withFixed,
+  fixedMatch,
+  relocate,
+  widthValue,
+  matcherLabel,
+  matchValues,
+  clickAction,
+} from "./options.mjs";
 import { stockIcon, visibility } from "./sidebar.mjs";
 import { parseDocument, stringify } from "yaml";
 import * as mdi from "@mdi/js";
@@ -43,6 +52,7 @@ export function mount(root, initial, api) {
   const catalog = [...panels, ...initial.otherPanels].map(
     ([k, n, i, reason]) => ["/" + k, n, i, reason],
   );
+  const fixed = (x) => fixedMatch(x, initial.fixed);
   function panel(x) {
     return (
       !x.new_item &&
@@ -53,11 +63,12 @@ export function mount(root, initial, api) {
       )
     );
   }
-  const name = (x) => x.name || panel(x)?.[1] || x.item,
+  const name = (x) => x.name || fixed(x)?.label || panel(x)?.[1] || x.item,
     symbol = (x) =>
       x.section_header
         ? "format-header-2"
         : x.icon ||
+          fixed(x)?.icon ||
           panel(x)?.[2] ||
           (!x.new_item &&
             x.match === "href" &&
@@ -157,21 +168,38 @@ export function mount(root, initial, api) {
             });
       list.splice(at < 0 ? list.length : at, 0, x);
     }
-    return list.concat(extra(true));
+    return withFixed(list.concat(extra(true)), initial.fixed);
   }
   function insertRule(x, position) {
     const list = (current().order ??= []);
+    // Custom Sidebar puts configured pins ahead of implicit fixed buttons.
+    // Keep preceding fixed buttons in place when editing a later one.
+    if (x.bottom && fixed(x)) {
+      for (const row of rows()) {
+        if (fixed(row) === fixed(x)) break;
+        if (row.bottom && fixed(row) && !list.includes(row)) {
+          list.push(row);
+          position = list.length;
+        }
+      }
+    }
     list.splice(position ?? list.length, 0, x);
   }
   function preview() {
     const c = current(),
       s = $("screen"),
       list = rows()
-        .filter((x) => !status(x).off &&
-          (nativeReason(x) !== "Visibility unknown" || items().includes(x)))
+        .filter(
+          (x) =>
+            !status(x).off &&
+            (nativeReason(x) !== "Visibility unknown" || items().includes(x)),
+        )
         .sort((a, b) => !!a.bottom - !!b.bottom);
     const color = (k, d) => (CSS.supports("color", c[k]) ? c[k] : d);
-    s.style.backgroundColor = color("sidebar_background", "var(--sidebar-background-color, var(--studio-surface))");
+    s.style.backgroundColor = color(
+      "sidebar_background",
+      "var(--sidebar-background-color, var(--studio-surface))",
+    );
     s.innerHTML =
       '<div class="link">' +
       icon("menu") +
@@ -180,20 +208,29 @@ export function mount(root, initial, api) {
       "<small>" +
       esc(c.subtitle) +
       "</small></div></div>";
+    const paint = (el, prop, key, fallback = "") => {
+      if (!el) return;
+      el.style[prop] = color(key, fallback);
+    };
+    paint(s, "borderColor", "sidebar_border_color");
+    paint(s.firstElementChild, "backgroundColor", "menu_background");
+    paint(s.firstElementChild, "color", "title_color");
+    paint(s.querySelector("small"), "color", "subtitle_color");
     let first = true;
+    let bottomStarted = false;
     for (const x of list) {
+      if (x.bottom && !bottomStarted) {
+        bottomStarted = true;
+        const gap = document.createElement("div");
+        gap.className = "bottom-gap";
+        s.append(gap);
+      }
       const el = document.createElement("div");
       el.className = "link";
       const selected = first && !x.section_header;
-      if (selected) {
-        first = false;
-        el.style.backgroundColor = color("selection_background", "var(--studio-tint)");
-      }
-      el.style.color = color(
-        selected ? "text_color_selected" : "text_color",
-        selected ? "var(--sidebar-selected-text-color, var(--studio-accent))"
-          : "var(--sidebar-text-color, var(--studio-text))",
-      );
+      if (selected) first = false;
+      const value = (k, d = "") =>
+        CSS.supports("color", x[k]) ? x[k] : color(k, d);
       el.innerHTML =
         (x.section_header ? "" : icon(symbol(x))) +
         '<div class="grow">' +
@@ -205,14 +242,51 @@ export function mount(root, initial, api) {
           ? '<span class="badge">' + esc(x.notification) + "</span>"
           : "");
       if (x.section_header) el.style.fontWeight = "750";
-      if (el.querySelector("svg"))
-        el.querySelector("svg").style.color = color(
-          selected ? "icon_color_selected" : "icon_color",
-          selected ? "var(--sidebar-selected-icon-color, currentColor)"
-            : "var(--sidebar-icon-color, currentColor)",
+      function draw(hover) {
+        const tone = (key, fallback) => {
+          const base = selected
+            ? value(key + "_selected", fallback)
+            : value(key, fallback);
+          return hover ? value(key + "_hover", base) : base;
+        };
+        const bg = selected
+          ? value("selection_background", "var(--studio-tint)")
+          : value("item_background");
+        el.style.backgroundColor = hover
+          ? value("item_background_hover", bg)
+          : bg;
+        el.style.color = tone(
+          "text_color",
+          selected
+            ? "var(--sidebar-selected-text-color, var(--studio-accent))"
+            : "var(--sidebar-text-color, var(--studio-text))",
         );
+        el.querySelector("small").style.color = tone("info_color", "inherit");
+        const svg = el.querySelector("svg"),
+          badge = el.querySelector(".badge");
+        if (svg)
+          svg.style.color = tone(
+            "icon_color",
+            selected
+              ? "var(--sidebar-selected-icon-color, currentColor)"
+              : "var(--sidebar-icon-color, currentColor)",
+          );
+        if (badge) {
+          badge.style.backgroundColor = tone("notification_color", "");
+          badge.style.color = tone("notification_text_color", "");
+        }
+      }
+      draw(false);
+      if (!x.section_header) {
+        el.onmouseenter = () => draw(true);
+        el.onmouseleave = () => draw(false);
+      }
       s.append(el);
-      if (x.divider === true) s.append(document.createElement("hr"));
+      if (x.divider === true) {
+        const hr = document.createElement("hr");
+        hr.style.borderColor = value("divider_color");
+        s.append(hr);
+      }
     }
     $("count").textContent = list.length + " listed";
   }
@@ -238,7 +312,7 @@ export function mount(root, initial, api) {
         : "<p>Editing exception " +
           (profile + 1) +
           " · " +
-          esc(c.user || c.device || "Custom match") +
+          esc(matcherLabel(c)) +
           "</p>";
     preview();
     if (tab === 1) return appearance(box, c);
@@ -249,15 +323,36 @@ export function mount(root, initial, api) {
       box.firstChild.value = yaml();
       return;
     }
-    box.innerHTML +=
-      '<div class="flex"><h2 class="grow">Menu order</h2><small>Drag or use arrows to reorder</small></div>';
+    const zones = [false, true].map((bottom) => {
+      const area = document.createElement("section");
+      area.className = "zone";
+      area.id = bottom ? "pinned" : "regular";
+      area.innerHTML = bottom
+        ? "<h2>Pinned to bottom</h2><small>Pin an item to place it above Settings. Drag here to move it to the end.</small>"
+        : "<h2>Menu order</h2><small>Drag or use the arrows to reorder. Use the pin to change groups.</small>";
+      area.ondragover = (ev) => {
+        if (drag != null) {
+          ev.preventDefault();
+          area.classList.add("over");
+        }
+      };
+      area.ondragleave = () => area.classList.remove("over");
+      area.ondrop = (ev) => {
+        ev.preventDefault();
+        area.classList.remove("over");
+        if (drag != null) move(drag, bottom, Infinity);
+      };
+      box.append(area);
+      return area;
+    });
     const display = rows();
     display.forEach((x, i) => {
       const index = items().indexOf(x);
       const automatic = index < 0;
-      const position = display
-        .slice(0, i)
-        .filter((r) => items().includes(r)).length;
+      const group = display.filter((r) => !!r.bottom === !!x.bottom);
+      const local = group.indexOf(x);
+      const next = group.slice(local + 1).find((r) => items().includes(r));
+      const position = next ? items().indexOf(next) : items().length;
       const el = document.createElement("div");
       el.draggable = true;
       const { off, native, action } = status(x);
@@ -276,19 +371,27 @@ export function mount(root, initial, api) {
             : x.new_item
               ? x.href || "Action"
               : automatic
-                ? "Home Assistant"
+                ? fixed(x)
+                  ? x.item === "/profile"
+                    ? "Profile"
+                    : "Fixed navigation"
+                  : "Home Assistant"
                 : x.item,
         ) +
         (hidden(x) === true ? " · Hidden by Custom Sidebar" : "") +
         (native || nativeReason(x) === "Visibility unknown"
           ? " · " + esc(nativeReason(x))
           : "") +
-        (x.bottom ? " · Bottom" : "") +
+        (x.target === "_blank" ? " · New tab" : "") +
+        (x.on_click
+          ? " · " + esc(x.on_click.type || x.on_click.action || "Action")
+          : "") +
         (typeof x.hide === "string" ? " · Dynamic" : "") +
         '</small></button><div class="row-actions">' +
         [
           "chevron-up",
           "chevron-down",
+          x.bottom ? "pin-off-outline" : "pin-outline",
           off ? "eye-off-outline" : "eye-outline",
           "pencil-outline",
         ]
@@ -298,6 +401,7 @@ export function mount(root, initial, api) {
               [
                 "Move up",
                 "Move down",
+                x.bottom ? "Move to menu" : "Pin to bottom",
                 action,
                 "Edit",
               ][j] +
@@ -305,14 +409,24 @@ export function mount(root, initial, api) {
               icon(k) +
               "</button>",
           )
-          .join("") + "</div>";
-      const [a, u, d, h, e] = el.querySelectorAll("button");
+          .join("") +
+        "</div>";
+      const [a, u, d, pin, h, e] = el.querySelectorAll("button");
+      for (const control of [u, d, pin, h, e])
+        control.setAttribute("aria-label", control.title + " · " + name(x));
       a.onclick = e.onclick = () =>
         edit(x, automatic ? undefined : index, position);
-      u.disabled = !i;
-      d.disabled = i === display.length - 1;
-      u.onclick = () => move(i, i - 1);
-      d.onclick = () => move(i, i + 1);
+      u.disabled = !local;
+      d.disabled = local === group.length - 1;
+      u.onclick = () => move(i, !!x.bottom, local - 1);
+      d.onclick = () => move(i, !!x.bottom, local + 1);
+      pin.onclick = () => {
+        const target = display.filter((r) => !!r.bottom !== !!x.bottom);
+        const at = target.findIndex((r) =>
+          x.bottom ? !items().includes(r) && nativeReason(r) : fixed(r),
+        );
+        move(i, !x.bottom, at < 0 ? target.length : at);
+      };
       h.disabled = !native && typeof x.hide === "string";
       h.onclick = () => {
         if (native) return explainVisibility(x);
@@ -327,17 +441,23 @@ export function mount(root, initial, api) {
         ev.dataTransfer.setData("text/plain", String(i));
       };
       el.ondragover = (ev) => {
+        ev.stopPropagation();
         ev.preventDefault();
         el.classList.add("drag");
       };
       el.ondragleave = () => el.classList.remove("drag");
-      el.ondragend = () => (drag = null);
+      el.ondragend = () => {
+        drag = null;
+        zones.forEach((z) => z.classList.remove("over"));
+        el.classList.remove("drag");
+      };
       el.ondrop = (ev) => {
         ev.preventDefault();
         el.classList.remove("drag");
-        if (drag != null) move(drag, i);
+        ev.stopPropagation();
+        if (drag != null && drag !== i) move(drag, !!x.bottom, local);
       };
-      box.append(el);
+      zones[Number(!!x.bottom)].append(el);
     });
     box.insertAdjacentHTML(
       "beforeend",
@@ -351,9 +471,13 @@ export function mount(root, initial, api) {
     const [href, title, iconName, reason] = panel(x);
     pop(
       name(x),
-      "<p>" + esc(reason) + "</p>" +
+      "<p>" +
+        esc(reason) +
+        "</p>" +
         "<p>Check Profile → Appearance → Edit to show this panel. For dashboards hidden for everyone, check Settings → Dashboards.</p>" +
-        (hidden(x) === true ? "<p>Also clear Hidden by Custom Sidebar in the item editor.</p>" : "") +
+        (hidden(x) === true
+          ? "<p>Also clear Hidden by Custom Sidebar in the item editor.</p>"
+          : "") +
         "<p>A shortcut adds a separate link without changing your profile.</p>" +
         btn("shortcut", "Add shortcut", "primary full"),
     );
@@ -396,15 +520,10 @@ export function mount(root, initial, api) {
     if (items().some((x) => x.order != null))
       items().forEach((x, i) => (x.order = i + 1));
   }
-  function move(i, j) {
-    if (i === j) return;
+  function move(i, bottom, position) {
+    drag = null;
     change(() => {
-      const list = rows();
-      const through = Math.max(i, j);
-      list.splice(j, 0, list.splice(i, 1)[0]);
-      current().order = list.filter(
-        (x, k) => k <= through || items().includes(x),
-      );
+      current().order = relocate(rows(), items(), i, bottom, position);
       ranks();
     });
   }
@@ -459,7 +578,9 @@ export function mount(root, initial, api) {
             field("icon", "Icon", x.icon, "mdi:home") +
             '<div class="icons" id="icons"></div>' +
             field("notification", "Badge", x.notification) +
-            check("bottom", "Pin to bottom", x.bottom)) +
+            actionForm(x)) +
+        check("bottom", "Pin to bottom", x.bottom) +
+        colorForm(x, section) +
         (typeof x.hide === "string"
           ? "<small>Visibility controlled by template</small>"
           : check("hide", "Hidden by Custom Sidebar", hidden(x))) +
@@ -472,6 +593,7 @@ export function mount(root, initial, api) {
         "</div>",
     );
     if (!section) {
+      bindActions();
       const search = () => {
         const q = val("icon").replace(/^mdi:/, "");
         const keys = Object.keys(paths)
@@ -496,6 +618,7 @@ export function mount(root, initial, api) {
       $("ficon").oninput = search;
       search();
     }
+    bindColors();
     if (i != null)
       $("remove").onclick = () => change(() => items().splice(i, 1));
     $("save").onclick = () => {
@@ -507,9 +630,18 @@ export function mount(root, initial, api) {
         }
       if (!y.item || items().some((z, j) => j !== i && z.item === y.item))
         return fail("Use a unique, nonempty panel or label.");
+      try {
+        if (!section) saveAction(y);
+        readColors(y);
+      } catch (e) {
+        return fail(e.message);
+      }
       if (newer && !section && (!y.icon || (!y.href && !y.on_click)))
         return fail("Provide an icon and destination.");
-      if (y.href && /^\s*(javascript|data|vbscript):/i.test(y.href))
+      if (
+        y.href &&
+        /^(javascript|data|vbscript):/i.test(y.href.replace(/\s/g, ""))
+      )
         return fail("Use a dashboard path or web address.");
       if (!newer) y.match = $("fmatch").checked ? "href" : "text";
       for (const k of ["exact", "bottom", "divider", "hide"])
@@ -521,39 +653,397 @@ export function mount(root, initial, api) {
         const list = (current().order ??= []);
         if (i == null) insertRule(y, position);
         else list[i] = y;
+        if (y.bottom && !x.bottom && !fixed(y)) {
+          list.splice(list.indexOf(y), 1);
+          const at = list.findIndex((r) => r.bottom && fixed(r));
+          list.splice(at < 0 ? list.length : at, 0, y);
+        }
         ranks();
         tab = 0;
       });
     };
   }
 
-  function appearance(box, c) {
-    const keys = {
-      title: "Sidebar title",
-      subtitle: "Subtitle",
-      sidebar_background: "Background",
-      text_color: "Item text",
-      icon_color: "Icons",
-      selection_background: "Selected background",
-      text_color_selected: "Selected text",
-      icon_color_selected: "Selected icon",
+  function select(k, label, values, selected = "") {
+    return (
+      "<label>" +
+      label +
+      '<select id="f' +
+      k +
+      '">' +
+      values
+        .map(
+          ([key, text]) =>
+            '<option value="' +
+            esc(key) +
+            '" ' +
+            (String(selected) === key ? "selected" : "") +
+            ">" +
+            esc(text) +
+            "</option>",
+        )
+        .join("") +
+      "</select></label>"
+    );
+  }
+  const lines = (k, label, value = "") =>
+    "<label>" +
+    label +
+    '<textarea class="short" id="f' +
+    k +
+    '">' +
+    esc(Array.isArray(value) ? value.join("\n") : value) +
+    "</textarea></label>";
+  const colorLabels = {
+    item_background: "Item background",
+    text_color: "Item text",
+    info_color: "Secondary text",
+    divider_color: "Divider",
+    icon_color: "Icon",
+    selection_background: "Selection background",
+    text_color_selected: "Selected text",
+    icon_color_selected: "Selected icon",
+    info_color_selected: "Selected secondary text",
+    notification_color: "Badge background",
+    notification_text_color: "Badge text",
+    item_background_hover: "Hover background",
+    text_color_hover: "Hover text",
+    icon_color_hover: "Hover icon",
+    info_color_hover: "Hover secondary text",
+  };
+  function colorForm(x, section, global = false) {
+    const keys = Object.keys(colorLabels).slice(0, section ? 4 : undefined);
+    if (global)
+      keys.unshift(
+        "sidebar_background",
+        "title_color",
+        "subtitle_color",
+        "sidebar_border_color",
+        "menu_background",
+      );
+    return (
+      '<details class="options"><summary>' +
+      (global ? "Sidebar colors" : "Item colors") +
+      "</summary>" +
+      keys
+        .map(
+          (k) =>
+            '<div class="swatch">' +
+            field(
+              global ? "global_" + k : k,
+              colorLabels[k] ||
+                k.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase()),
+              x[k],
+              "Theme default",
+            ) +
+            '<input type="color" aria-label="Pick ' +
+            esc(k.replaceAll("_", " ")) +
+            '" data-color="' +
+            k +
+            '"></div>',
+        )
+        .join("") +
+      "<small>Clear a value to inherit the theme or sidebar color.</small></details>"
+    );
+  }
+  function bindColors(onChange) {
+    for (const picker of $(onChange ? "content" : "body").querySelectorAll(
+      "[data-color]",
+    )) {
+      const k = picker.dataset.color,
+        input = picker.parentElement.querySelector("label input");
+      function sync() {
+        picker.value = /^#[0-9a-f]{6}$/i.test(input.value)
+          ? input.value
+          : "#808080";
+      }
+      sync();
+      input.oninput = () => {
+        sync();
+        onChange?.(k, input);
+      };
+      picker.oninput = () => {
+        input.value = picker.value;
+        onChange?.(k, picker);
+      };
+      picker.onblur = input.onblur = () => {
+        input.dirty = picker.dirty = false;
+      };
+    }
+  }
+  function readColors(y) {
+    for (const k of Object.keys(colorLabels)) {
+      if (!$("f" + k) || val(k) === String(y[k] ?? "").trim()) continue;
+      if (val(k)) y[k] = val(k);
+      else delete y[k];
+    }
+  }
+  function actionForm(x) {
+    const a = x.on_click || {},
+      selected = a.action === "open-dialog" ? a.type : a.action;
+    const kinds = [
+      ["", "No action"],
+      ["navigate", "Navigate"],
+      ["call-service", "Call service"],
+      ["more-info", "Entity details"],
+      ["restart", "Restart dialog"],
+      ["javascript", "JavaScript"],
+    ];
+    if (selected && !kinds.some(([k]) => k === selected))
+      kinds.push([selected, "Keep imported action"]);
+    const targets = [
+      ["", "Default"],
+      ["_blank", "New tab"],
+      ["_self", "Same tab"],
+      ["_parent", "Parent"],
+      ["_top", "Top window"],
+    ];
+    if (x.target && !targets.some(([k]) => k === x.target))
+      targets.push([x.target, x.target]);
+    return (
+      '<details class="options" ' +
+      (a.action || x.target ? "open" : "") +
+      "><summary>Link and click action</summary>" +
+      select("target", "Open link in", targets, x.target) +
+      select("action", "On click", kinds, selected) +
+      '<div data-kind="navigate">' +
+      field("path", "Local path", a.path, "/energy") +
+      check("replace", "Replace current history entry", a.replace) +
+      "</div>" +
+      '<div data-kind="call-service">' +
+      field("service", "Service", a.service, "light.toggle") +
+      lines(
+        "data",
+        "Service data (optional JSON object)",
+        JSON.stringify(a.data, null, 2),
+      ) +
+      "</div>" +
+      '<div data-kind="more-info">' +
+      field("entity", "Entity ID", a.entity_id, "light.kitchen") +
+      "</div>" +
+      '<div data-kind="restart"><small>Opens the Home Assistant confirmation dialog.</small></div>' +
+      '<div data-kind="javascript"><small>Only add trusted code. It runs in the user’s browser on click.</small>' +
+      lines("code", "JavaScript", a.code) +
+      "</div>" +
+      "<small>Actions run only in the live sidebar. Leave the destination empty for a new action-only item. Use # to suppress normal navigation on an existing link.</small></details>"
+    );
+  }
+  function bindActions() {
+    $("faction").onchange = () => {
+      for (const el of $("body").querySelectorAll("[data-kind]"))
+        el.hidden = el.dataset.kind !== val("action");
     };
+    $("faction").onchange();
+  }
+  function saveAction(y) {
+    if (val("target")) y.target = val("target");
+    else delete y.target;
+    const action = clickAction(
+      val("action"),
+      {
+        href: y.href,
+        path: val("path"),
+        replace: $("freplace").checked,
+        service: val("service"),
+        data: val("data"),
+        entity: val("entity"),
+        code: $("fcode").value,
+      },
+      y.on_click,
+    );
+    if (action) y.on_click = action;
+    else delete y.on_click;
+  }
+  function behaviour(c) {
+    const object = c.width && typeof c.width === "object";
+    pop(
+      "Sidebar behavior",
+      field(
+        "wide",
+        "Extended width",
+        object ? c.width.extended : c.width,
+        "280 or 18rem",
+      ) +
+        field(
+          "drawer",
+          "Hidden drawer width",
+          object ? c.width.hidden : "",
+          "Same as extended",
+        ) +
+        "<small>Use pixels or CSS units. A single extended width applies to both modes.</small>" +
+        field("landing", "Default landing path", c.default_path, "/home") +
+        lines(
+          "allow",
+          "Skip redirect for these paths, one per line",
+          c.default_path_allowlist,
+        ) +
+        "<small>Reloads also redirect. Include /sidebar-studio to keep direct access to this editor. Wildcards such as /config/* are supported.</small>" +
+        select(
+          "editable",
+          "Native sidebar editing",
+          [
+            ["", "Default"],
+            ["true", "Enabled"],
+            ["false", "Disabled"],
+            ...(typeof c.sidebar_editable === "string"
+              ? [["template", "Keep template"]]
+              : []),
+          ],
+          typeof c.sidebar_editable === "string"
+            ? "template"
+            : c.sidebar_editable,
+        ) +
+        btn("saveBehavior", "Save behavior", "primary full"),
+    );
+    $("saveBehavior").onclick = () => {
+      try {
+        const extended = widthValue(val("wide")),
+          hidden = widthValue(val("drawer"));
+        for (const w of [extended, hidden])
+          if (typeof w === "string" && !CSS.supports("width", w))
+            throw Error("Check the sidebar width.");
+        const path = val("landing"),
+          allow = val("allow")
+            .split("\n")
+            .map((s) => s.trim())
+            .filter(Boolean);
+        if (
+          (path &&
+            !/^\/(?!\/)/.test(path) &&
+            !path.startsWith("[[[") &&
+            !path.startsWith("{{")) ||
+          allow.some((s) => !/^\/(?!\/)/.test(s))
+        )
+          throw Error("Use local paths starting with /.");
+        change(() => {
+          if (hidden !== undefined)
+            c.width =
+              extended === undefined ? { hidden } : { extended, hidden };
+          else if (extended !== undefined)
+            c.width =
+              typeof c.width === "object" && !c.width.hidden
+                ? { extended }
+                : extended;
+          else delete c.width;
+          if (path) c.default_path = path;
+          else delete c.default_path;
+          if (allow.length) c.default_path_allowlist = allow;
+          else delete c.default_path_allowlist;
+          if (!val("editable")) delete c.sidebar_editable;
+          else if (val("editable") !== "template")
+            c.sidebar_editable = val("editable") === "true";
+        });
+      } catch (e) {
+        fail(e.message);
+      }
+    };
+  }
+  function conditions(index) {
+    const c = index == null ? {} : data.exceptions[index];
+    const roles = [
+      ["", "Either"],
+      ["true", "Yes"],
+      ["false", "No"],
+    ];
+    pop(
+      index == null ? "New exception" : "Edit conditions",
+      "<p>Use one display name or device fragment per line. Leave unused conditions blank.</p>" +
+        select(
+          "users",
+          "Users",
+          [
+            ["user", "Include"],
+            ["not_user", "Exclude"],
+          ],
+          c.not_user ? "not_user" : "user",
+        ) +
+        lines("user", "Display names", c.user ?? c.not_user) +
+        select(
+          "devices",
+          "Devices",
+          [
+            ["device", "Include"],
+            ["not_device", "Exclude"],
+          ],
+          c.not_device ? "not_device" : "device",
+        ) +
+        lines(
+          "device",
+          "Browser or device contains",
+          c.device ?? c.not_device,
+        ) +
+        select("is_admin", "Administrator", roles, c.is_admin) +
+        select("is_owner", "Owner", roles, c.is_owner) +
+        select(
+          "logic",
+          "Match",
+          [
+            ["AND", "All conditions"],
+            ["OR", "Any condition"],
+          ],
+          c.matchers_conditions ?? (index == null ? "AND" : "OR"),
+        ) +
+        btn(
+          "make",
+          index == null ? "Create profile" : "Save conditions",
+          "primary full",
+        ),
+    );
+    $("make").onclick = () => {
+      const match = {};
+      if (val("user")) match[val("users")] = matchValues(val("user"));
+      if (val("device")) match[val("devices")] = matchValues(val("device"));
+      for (const k of ["is_admin", "is_owner"])
+        if (val(k)) match[k] = val(k) === "true";
+      if (!Object.keys(match).length)
+        return fail("Choose at least one condition.");
+      if (Object.keys(match).length > 1)
+        match.matchers_conditions = val("logic");
+      change(() => {
+        if (index == null) {
+          const {
+            exceptions,
+            js_variables,
+            js_refs,
+            jinja_variables,
+            partials,
+            extendable_configs,
+            ...base
+          } = data;
+          profile =
+            (data.exceptions ??= []).push({
+              ...structuredClone(base),
+              ...match,
+            }) - 1;
+        } else {
+          for (const k of [
+            "user",
+            "not_user",
+            "device",
+            "not_device",
+            "is_owner",
+            "is_admin",
+            "matchers_conditions",
+          ])
+            delete c[k];
+          Object.assign(c, match);
+        }
+        tab = 0;
+      });
+    };
+  }
+
+  function appearance(box, c) {
+    const keys = { title: "Sidebar title", subtitle: "Subtitle" };
     box.innerHTML +=
       '<div class="card"><h2>Appearance</h2>' +
       Object.entries(keys)
         .map(([k, t]) =>
-          field(
-            k,
-            t,
-            c[k],
-            k === "title"
-              ? "Home Assistant"
-              : k === "subtitle"
-                ? "Optional"
-                : "#1263d6",
-          ),
+          field(k, t, c[k], k === "title" ? "Home Assistant" : "Optional"),
         )
         .join("") +
+      colorForm(c, false, true) +
+      btn("behavior", "Sidebar behavior", "full") +
       '<label>Startup mode<select id="mode"><option value="">Home Assistant default</option><option>extended</option><option>narrow</option><option>hidden</option></select></label>' +
       check(
         "hide_all",
@@ -561,6 +1051,19 @@ export function mount(root, initial, api) {
         c.hide_all,
       ) +
       "<small>Use the eye controls to show specific panels.</small></div>";
+    $("behavior").onclick = () => behaviour(c);
+    bindColors((k, el) => {
+      if (!el.dirty) {
+        history.push(state());
+        future = [];
+        el.dirty = true;
+        $("undo").disabled = false;
+        $("redo").disabled = true;
+      }
+      if (val("global_" + k)) c[k] = val("global_" + k);
+      else delete c[k];
+      preview();
+    });
     $("mode").value = c.sidebar_mode || "";
     for (const k of Object.keys(keys)) {
       const input = $("f" + k);
@@ -595,21 +1098,15 @@ export function mount(root, initial, api) {
           btn(
             "p" + i,
             (profile === i - 1 ? "✓ " : "") +
-              esc(
-                i
-                  ? "Exception " +
-                      i +
-                      " · " +
-                      (x.user || x.device || "Custom match")
-                  : "Default",
-              ),
+              esc(i ? "Exception " + i + " · " + matcherLabel(x) : "Default"),
             "full",
           ),
         )
         .join("") +
       btn("create", "＋ New exception", "primary full") +
       (profile >= 0
-        ? btn("delete", "Remove selected exception", "danger full")
+        ? btn("conditions", "Edit conditions", "full") +
+          btn("delete", "Remove selected exception", "danger full")
         : "") +
       "</div>";
     [data, ...ex].forEach(
@@ -626,28 +1123,8 @@ export function mount(root, initial, api) {
           ex.splice(profile, 1);
           profile = -1;
         });
-    $("create").onclick = () => {
-      pop(
-        "New exception",
-        "<p>Start with a copy of the default layout. If you specify both conditions, both must match.</p>" +
-          field("user", "User display name") +
-          field("device", "Device or browser contains", "", "ipad") +
-          btn("make", "Create profile", "primary full"),
-      );
-      $("make").onclick = () => {
-        if (!val("user") && !val("device"))
-          return fail("Enter a display name or device.");
-        const { exceptions, ...base } = data,
-          y = structuredClone(base);
-        if (val("user")) y.user = val("user");
-        if (val("device")) y.device = val("device");
-        if (y.user && y.device) y.matchers_conditions = "AND";
-        change(() => {
-          profile = (data.exceptions ??= []).push(y) - 1;
-          tab = 0;
-        });
-      };
-    };
+    if (profile >= 0) $("conditions").onclick = () => conditions(profile);
+    $("create").onclick = () => conditions();
   }
   function validate(d) {
     const obj = (x) => x && typeof x === "object" && !Array.isArray(x);

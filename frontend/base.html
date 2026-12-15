@@ -8,13 +8,20 @@
     overflow: auto;
     box-sizing: border-box;
     margin: 0;
-    --studio-surface: var(--card-background-color, var(--ha-card-background, #fff));
+    --studio-surface: var(
+      --card-background-color,
+      var(--ha-card-background, #fff)
+    );
     --studio-bg: var(--primary-background-color, #fafafa);
     --studio-text: var(--primary-text-color, #212121);
     --studio-muted: var(--secondary-text-color, #606060);
     --studio-accent: var(--primary-color, #007eab);
     --studio-line: var(--divider-color, rgba(128, 128, 128, 0.25));
-    --studio-tint: color-mix(in srgb, var(--studio-accent) 12%, var(--studio-surface));
+    --studio-tint: color-mix(
+      in srgb,
+      var(--studio-accent) 12%,
+      var(--studio-surface)
+    );
     --studio-radius: var(--ha-card-border-radius, 12px);
     color-scheme: inherit;
     container-type: inline-size;
@@ -279,7 +286,9 @@
   dialog {
     width: min(490px, calc(100vw - 24px));
     max-width: calc(100vw - 24px);
-    max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    max-height: calc(
+      100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+    );
     overflow: auto;
     overscroll-behavior: contain;
     color: inherit;
@@ -323,10 +332,17 @@
   a {
     color: var(--studio-accent);
   }
-  main > *, .flex > *, .brand, .row, .card {
+  main > *,
+  .flex > *,
+  .brand,
+  .row,
+  .card {
     min-width: 0;
   }
-  button, input, select, textarea {
+  button,
+  input,
+  select,
+  textarea {
     max-width: 100%;
     accent-color: var(--studio-accent);
   }
@@ -343,7 +359,10 @@
     gap: 8px;
     flex-wrap: wrap;
   }
-  #menu, #undo, #redo, #close {
+  #menu,
+  #undo,
+  #redo,
+  #close {
     width: 44px;
     height: 44px;
     padding: 0;
@@ -378,7 +397,8 @@
       width: 100%;
       justify-content: end;
     }
-    .mini, button {
+    .mini,
+    button {
       min-height: 44px;
     }
     .mini {
@@ -411,7 +431,8 @@
       padding: 6px 5px;
       font-size: 13px;
     }
-    .card, .preview {
+    .card,
+    .preview {
       padding: 14px;
     }
     .row:not(.unavailable) {
@@ -444,7 +465,8 @@
     nav button {
       padding-inline: 3px;
     }
-    #content > .flex, #body .flex:not(label) {
+    #content > .flex,
+    #body .flex:not(label) {
       flex-wrap: wrap;
     }
     #content > .flex h2 {
@@ -460,7 +482,9 @@
       flex: 1 1 auto;
       padding-inline: 6px;
     }
-    input:not([type=checkbox]), select, textarea {
+    input:not([type="checkbox"]),
+    select,
+    textarea {
       font-size: 16px;
     }
     dialog {
@@ -521,14 +545,92 @@
       padding: 14px;
     }
   }
+  .zone {
+    min-height: 86px;
+    border-radius: var(--studio-radius);
+  }
+  .zone.over {
+    outline: 2px dashed var(--studio-accent);
+    outline-offset: 3px;
+  }
+  #pinned {
+    margin-block: 22px 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--studio-line);
+    border-radius: 0;
+  }
+  .screen {
+    display: flex;
+    flex-direction: column;
+    min-height: min(54dvh, 520px);
+  }
+  .screen hr {
+    margin: 4px 12px;
+  }
+  .bottom-gap {
+    flex: 1;
+    min-height: 44px;
+    border-bottom: 1px solid var(--studio-line);
+    margin: 0 12px 4px;
+  }
+  .preview {
+    max-height: calc(100dvh - 40px);
+    overflow: auto;
+  }
+  .options {
+    border-block: 1px solid var(--studio-line);
+    margin-block: 14px;
+    padding: 10px 0;
+  }
+  .options summary {
+    color: var(--studio-accent);
+    font-weight: 600;
+    padding-block: 6px;
+  }
+  .swatch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px;
+    gap: 10px;
+    align-items: end;
+    margin-block: 12px;
+  }
+  .swatch label {
+    margin: 0;
+  }
+  .swatch input[type="color"] {
+    height: 44px;
+    padding: 4px;
+    cursor: pointer;
+  }
+  textarea.short {
+    height: 82px;
+    min-height: 60px;
+    font-family: inherit;
+  }
+  @container (max-width: 920px) {
+    .preview {
+      max-height: none;
+    }
+  }
+  @container (max-width: 540px) {
+    .row-actions {
+      gap: 0;
+    }
+    .zone h2 {
+      font-size: 18px;
+    }
+  }
 </style>
 <header>
   <button class="mini" id="menu" title="Menu">☰</button>
   <div class="brand"><span class="logo" id="logo"></span>Sidebar Studio</div>
   <button id="undo" title="Undo"></button
-  ><button id="redo" title="Redo"></button><div class="tools"><button id="importer">Import</button
-  ><button id="exporter">Export</button><button id="backups">Backups</button
-  ><button id="apply" class="primary">Save &amp; Apply</button></div>
+  ><button id="redo" title="Redo"></button>
+  <div class="tools">
+    <button id="importer">Import</button><button id="exporter">Export</button
+    ><button id="backups">Backups</button
+    ><button id="apply" class="primary">Save &amp; Apply</button>
+  </div>
 </header>
 <main>
   <section>
