@@ -18,9 +18,22 @@ If you find this integration useful, consider supporting development.
 
 ---
 
-## 0.2.0 – Pinned items and sidebar controls
+## Release notes
 
-Use the pin button to put a shortcut above Settings. Move entries between the main menu and the bottom of the sidebar with drag and drop, or use the pin and arrows on a phone. The preview shows both groups.
+### [0.2.0 – Pinned items and sidebar controls](https://github.com/krozgrov/ha-sidebar-studio/releases/tag/0.2.0)
+
+- Drag items between **Menu order** and **Pinned to bottom**, or use the pin button and arrows on a phone. The preview shows both groups.
+- Move, rename or hide Settings, Notifications and Profile.
+- Set sidebar and drawer widths, a default landing page, redirect exceptions and whether Home Assistant’s sidebar editor is available.
+- Choose where links open, configure click actions and set colors for individual items.
+- Include or exclude users and devices from profiles, and filter by administrator or owner status.
+- Confirm a save only when the Custom Sidebar sensor is available and reports the saved configuration.
+
+### [0.1.5 – Home Assistant themes and mobile layout](https://github.com/krozgrov/ha-sidebar-studio/releases/tag/0.1.5)
+
+- Sidebar Studio follows your Home Assistant theme. The preview uses your Custom Sidebar colors when set.
+- On narrow screens, menu controls appear below each item’s name and the preview sits below the editor.
+- Tabs, dialogs and long links fit smaller screens. Editing and reordering controls have larger touch targets.
 
 [View all releases](https://github.com/krozgrov/ha-sidebar-studio/releases)
 
