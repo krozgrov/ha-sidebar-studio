@@ -1,3 +1,4 @@
+import { fixedItems } from "./options.mjs";
 import { discover, renderedSidebar } from "./sidebar.mjs";
 import { mount } from "./app.js";
 import template from "./base.html";
@@ -23,6 +24,7 @@ class SidebarStudio extends HTMLElement {
         rendered,
       );
       initial.panels = active;
+      initial.fixed = fixedItems(this._hass);
       initial.otherPanels = other;
       initial.unavailable = unavailable;
       initial.displayOrder = rendered.map(({ path }) => "/" + path);

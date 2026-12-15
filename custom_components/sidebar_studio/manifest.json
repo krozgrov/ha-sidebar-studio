@@ -2,13 +2,14 @@
   "domain": "sidebar_studio",
   "name": "Sidebar Studio",
   "after_dependencies": ["hassio"],
+  "categories": ["diy_makers"],
   "codeowners": ["@krozgrov"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "panel_custom", "websocket_api"],
-  "documentation": "https://github.com/krozgrov/ha-sidebar-studio",
+  "documentation": "https://github.com/krozgrov/ha-sidebar-studio/blob/main/README.md",
   "integration_type": "service",
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/krozgrov/ha-sidebar-studio/issues",
   "single_config_entry": true,
-  "version": "0.1.5"
+  "version": "0.2.0"
 }

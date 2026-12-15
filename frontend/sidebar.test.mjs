@@ -237,16 +237,134 @@ test("stock sidebar icons survive missing panel metadata, hiding and custom icon
 });
 
 test("profile and rule hiding share the off state but have different actions", () => {
-  for (const reason of ["Hidden in your profile", "Hidden in Home Assistant", "Hidden by default"]) {
+  for (const reason of [
+    "Hidden in your profile",
+    "Hidden in Home Assistant",
+    "Hidden by default",
+  ]) {
     for (const hide of [undefined, false, true]) {
       assert.deepEqual(visibility(hide, reason), {
-        native: true, off: true, action: "How to show this panel",
+        native: true,
+        off: true,
+        action: "How to show this panel",
       });
     }
   }
   const missing = "Hidden from this sidebar";
   assert.equal(visibility(undefined, missing).off, true);
-  assert.deepEqual(visibility(true, missing), { native: false, off: true, action: "Show" });
+  assert.deepEqual(visibility(true, missing), {
+    native: false,
+    off: true,
+    action: "Show",
+  });
   assert.equal(visibility(false, missing).off, false);
   assert.equal(visibility(undefined, "Visibility unknown").off, false);
+});
+
+import {
+  fixedItems,
+  fixedMatch,
+  withFixed,
+  relocate,
+  clickAction,
+  matchValues,
+  widthValue,
+  matcherLabel,
+} from "./options.mjs";
+
+test("fixed navigation uses exact paths and translated notification text without saving implicit rules", () => {
+  const fixed = fixedItems({
+    user: { name: "Sam" },
+    localize: (key) =>
+      key === "ui.notification_drawer.title" ? "Avisos" : undefined,
+  });
+  const saved = [{ item: "/home", match: "href" }];
+  const list = withFixed(saved, fixed);
+  assert.deepEqual(
+    list.map((x) => x.item),
+    ["/home", "/config", "Avisos", "/profile"],
+  );
+  assert.equal(list[2].match, "text");
+  assert.equal(fixedMatch(list[3], fixed).label, "Sam");
+  assert.equal(withFixed(list, fixed).length, 4);
+  assert.equal(saved.length, 1);
+  assert.equal(
+    withFixed([{ item: "Settings", bottom: true }], fixed).length,
+    3,
+  );
+});
+test("pin and unpin keep source order and materialize only the destination prefix", () => {
+  const fixed = fixedItems({});
+  const a = { item: "a", custom: 42 },
+    b = { item: "b" },
+    c = { item: "c" };
+  const saved = [a, c];
+  const list = withFixed([a, b, c], fixed);
+  const moved = relocate(list, saved, 0, true, 0);
+  assert.deepEqual(moved, [c, { ...a, bottom: true }]);
+  assert.equal(a.bottom, undefined);
+  const pinned = withFixed(moved, fixed);
+  const below = relocate(pinned, moved, 1, true, 1);
+  assert.deepEqual(
+    below.map((x) => x.item),
+    ["c", "/config", "a"],
+  );
+  assert.equal(below[1].bottom, true);
+  assert.deepEqual(relocate(pinned, moved, 1, false, 0), [
+    { ...a, bottom: false },
+    c,
+  ]);
+});
+test("behavior and profile fields preserve false and list values", () => {
+  assert.equal(widthValue("300"), 300);
+  assert.equal(widthValue("90vw"), "90vw");
+  assert.throws(() => widthValue("20foo"));
+  assert.deepEqual(matchValues("A\n B\n"), ["A", "B"]);
+  assert.equal(
+    matcherLabel({
+      not_user: "Guest",
+      is_admin: false,
+      matchers_conditions: "AND",
+    }),
+    "Except user Guest · and Non-admins",
+  );
+});
+test("click actions generate upstream keys and reject conflicting destinations", () => {
+  assert.deepEqual(clickAction("navigate", { path: "/map", replace: true }), {
+    action: "navigate",
+    path: "/map",
+    replace: true,
+  });
+  assert.throws(() =>
+    clickAction("navigate", { path: "/map", href: "/other" }),
+  );
+  assert.throws(() => clickAction("navigate", { path: "//example.org" }));
+  assert.deepEqual(clickAction("more-info", { entity: "light.office" }), {
+    action: "open-dialog",
+    type: "more-info",
+    entity_id: "light.office",
+  });
+  assert.deepEqual(clickAction("restart", {}), {
+    action: "open-dialog",
+    type: "restart",
+  });
+  assert.deepEqual(
+    clickAction("call-service", {
+      service: "light.toggle",
+      data: '{"entity_id":"light.office"}',
+    }),
+    {
+      action: "call-service",
+      service: "light.toggle",
+      data: { entity_id: "light.office" },
+    },
+  );
+  assert.throws(() =>
+    clickAction("call-service", { service: "light.toggle", data: "[]" }),
+  );
+  assert.equal(
+    clickAction("javascript", { code: "throw Error()" }).code,
+    "throw Error()",
+  );
+  assert.equal(clickAction("", {}), undefined);
 });
