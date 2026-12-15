@@ -10,6 +10,14 @@ Sidebar Studio lets Home Assistant administrators edit [Custom Sidebar](https://
 
 ---
 
+## Sponsor
+
+If you find this integration useful, consider supporting development.
+
+<a href="https://www.buymeacoffee.com/krozgrov" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="60" width="217"></a>
+
+---
+
 ## 0.2.0 – Pinned items and sidebar controls
 
 Use the pin button to put a shortcut above Settings. Move entries between the main menu and the bottom of the sidebar with drag and drop, or use the pin and arrows on a phone. The preview shows both groups.
@@ -158,11 +166,3 @@ logger:
 ```
 
 Turn debug logging off after troubleshooting. Remove tokens, private URLs and personal information from logs and screenshots before sharing them.
-
----
-
-## Sponsor
-
-If you find this integration useful, consider supporting development.
-
-<a href="https://www.buymeacoffee.com/krozgrov" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="60" width="217"></a>
