@@ -593,6 +593,9 @@ export function mount(root, initial, api) {
         "</div>",
     );
     if (!section) {
+      const action = x.on_click || {};
+      setLines("data", JSON.stringify(action.data, null, 2));
+      setLines("code", action.code);
       bindActions();
       const search = () => {
         const q = val("icon").replace(/^mdi:/, "");
@@ -686,14 +689,15 @@ export function mount(root, initial, api) {
       "</select></label>"
     );
   }
-  const lines = (k, label, value = "") =>
+  const lines = (k, label) =>
     "<label>" +
     label +
     '<textarea class="short" id="f' +
     k +
-    '">' +
-    esc(Array.isArray(value) ? value.join("\n") : value) +
-    "</textarea></label>";
+    '"></textarea></label>';
+  function setLines(k, value) {
+    $("f" + k).value = Array.isArray(value) ? value.join("\n") : (value ?? "");
+  }
   const colorLabels = {
     item_background: "Item background",
     text_color: "Item text",
@@ -812,18 +816,14 @@ export function mount(root, initial, api) {
       "</div>" +
       '<div data-kind="call-service">' +
       field("service", "Service", a.service, "light.toggle") +
-      lines(
-        "data",
-        "Service data (optional JSON object)",
-        JSON.stringify(a.data, null, 2),
-      ) +
+      lines("data", "Service data (optional JSON object)") +
       "</div>" +
       '<div data-kind="more-info">' +
       field("entity", "Entity ID", a.entity_id, "light.kitchen") +
       "</div>" +
       '<div data-kind="restart"><small>Opens the Home Assistant confirmation dialog.</small></div>' +
       '<div data-kind="javascript"><small>Only add trusted code. It runs in the user’s browser on click.</small>' +
-      lines("code", "JavaScript", a.code) +
+      lines("code", "JavaScript") +
       "</div>" +
       "<small>Actions run only in the live sidebar. Leave the destination empty for a new action-only item. Use # to suppress normal navigation on an existing link.</small></details>"
     );
@@ -872,11 +872,7 @@ export function mount(root, initial, api) {
         ) +
         "<small>Use pixels or CSS units. A single extended width applies to both modes.</small>" +
         field("landing", "Default landing path", c.default_path, "/home") +
-        lines(
-          "allow",
-          "Skip redirect for these paths, one per line",
-          c.default_path_allowlist,
-        ) +
+        lines("allow", "Skip redirect for these paths, one per line") +
         "<small>Reloads also redirect. Include /sidebar-studio to keep direct access to this editor. Wildcards such as /config/* are supported.</small>" +
         select(
           "editable",
@@ -895,6 +891,7 @@ export function mount(root, initial, api) {
         ) +
         btn("saveBehavior", "Save behavior", "primary full"),
     );
+    setLines("allow", c.default_path_allowlist);
     $("saveBehavior").onclick = () => {
       try {
         const extended = widthValue(val("wide")),
@@ -957,7 +954,7 @@ export function mount(root, initial, api) {
           ],
           c.not_user ? "not_user" : "user",
         ) +
-        lines("user", "Display names", c.user ?? c.not_user) +
+        lines("user", "Display names") +
         select(
           "devices",
           "Devices",
@@ -967,11 +964,7 @@ export function mount(root, initial, api) {
           ],
           c.not_device ? "not_device" : "device",
         ) +
-        lines(
-          "device",
-          "Browser or device contains",
-          c.device ?? c.not_device,
-        ) +
+        lines("device", "Browser or device contains") +
         select("is_admin", "Administrator", roles, c.is_admin) +
         select("is_owner", "Owner", roles, c.is_owner) +
         select(
@@ -989,6 +982,8 @@ export function mount(root, initial, api) {
           "primary full",
         ),
     );
+    setLines("user", c.user ?? c.not_user);
+    setLines("device", c.device ?? c.not_device);
     $("make").onclick = () => {
       const match = {};
       if (val("user")) match[val("users")] = matchValues(val("user"));

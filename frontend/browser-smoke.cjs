@@ -153,7 +153,10 @@ const pw = require("playwright"),
       assert.equal(d.sidebar_editable, false);
       await click("#tab2");
       await click("#create");
-      await fill("user", "Guest\nTester");
+      const displayName = 'Tester & </textarea><b id="profile-marker">text</b>';
+      const device = "Tablet &amp; <mobile>";
+      await fill("user", "Guest\n" + displayName);
+      await fill("device", device);
       await choose("users", "not_user");
       await choose("is_admin", "false");
       await choose("is_owner", "false");
@@ -161,10 +164,13 @@ const pw = require("playwright"),
       await click("#make");
       const ex = (await draft()).exceptions[0];
       assert.equal(ex.is_admin, false);
-      assert.deepEqual(ex.not_user, ["Guest", "Tester"]);
+      assert.deepEqual(ex.not_user, ["Guest", displayName]);
       assert.equal(ex.matchers_conditions, "AND");
       await click("#tab2");
       await click("#conditions");
+      assert.equal(await p.inputValue("#fuser"), "Guest\n" + displayName);
+      assert.equal(await p.inputValue("#fdevice"), device);
+      assert.equal(await p.locator("#profile-marker").count(), 0);
       await choose("logic", "OR");
       await click("#make");
       assert.equal((await draft()).exceptions[0].matchers_conditions, "OR");
